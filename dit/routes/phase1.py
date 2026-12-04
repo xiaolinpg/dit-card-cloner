@@ -66,7 +66,7 @@ def api_start_phase1():
     if conflict_slot:
         return jsonify({
             "error": f"This storage card is already in use by slot {conflict_slot}"
-                     f" (same physical volume, possibly a same-name volume; make sure you picked the other card)"
+                     f" (the same physical volume, possibly a same-named volume; check that you picked the other card)"
         }), 409
 
     target_conflict = _find_target_conflict(slot, first_target)
@@ -137,7 +137,7 @@ def api_resume_phase1():
     if conflict_slot:
         return jsonify({
             "error": f"This storage card is already in use by slot {conflict_slot}"
-                     f" (same physical volume, possibly a same-name volume)"
+                     f" (the same physical volume, possibly a same-named volume)"
         }), 409
     target_conflict = _find_target_conflict(slot, first_target)
     if target_conflict:
@@ -198,13 +198,13 @@ def api_resumable_tasks():
 def _resume_message(status):
     """Return the hint text for a device status."""
     messages = {
-        "resumable": "Devices are ready, the job can continue",
-        "source_disconnected": "The source card is not connected, please reconnect it",
-        "target_disconnected": "The first target is not connected, please reconnect it",
-        "both_disconnected": "Neither the source card nor the target drive is connected, please check the devices",
-        "source_mismatch": "The source card VolumeUUID does not match, please confirm it is the same card",
-        "target_mismatch": "The target VolumeUUID does not match, please confirm it is the same target",
-        "both_mismatch": "Neither the source card nor the target drive matches, please check the devices",
+        "resumable": "Devices are ready. You can resume.",
+        "source_disconnected": "The source card is not connected. Reconnect it and try again.",
+        "target_disconnected": "The first target is not connected. Reconnect it and try again.",
+        "both_disconnected": "Neither the source card nor the target drive is connected. Check both.",
+        "source_mismatch": "The source card's volume UUID does not match the one recorded. Check that you have the same card.",
+        "target_mismatch": "The target's volume UUID does not match the one recorded. Check that you have the same drive.",
+        "both_mismatch": "Neither the source card nor the target drive matches what was recorded. Check both.",
     }
     return messages.get(status, "Unexpected device status")
 

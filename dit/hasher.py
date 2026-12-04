@@ -20,7 +20,7 @@ from .exceptions import CopyCancelled
 # ---------------------------------------------------------------------------
 def _hash_file(abs_path, cancel_path=None):
     """Read a file and compute its MD5. hashlib releases the GIL during update,
-    so the thread pool can truly run in parallel.
+    so the thread pool really can run in parallel.
 
     When cancel_path is set the cancel flag is checked per chunk; on a hit it
     raises CopyCancelled and the caller cleans up the thread pool and lets it
@@ -47,7 +47,7 @@ def generate_manifest(cwd, filter_junk, out_file, label=None, workers=4,
     DIT metadata files (.dit-job-running.json / .dit-job-done.json) are
     excluded automatically.
 
-    When task_name is set, the artifacts of that task are excluded as well
+    When task_name is set, the artifacts for that task are excluded as well
     ({name}_FINAL_MANIFEST.md5, {name}_DIT_REPORT.log, etc.). DIT reports are
     written inside the first target directory; without this exclusion the target
     manifest would contain files the source does not have, and bidirectional

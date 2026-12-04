@@ -401,8 +401,8 @@ class TestPreviewTellsTargetExists:
                             "templates", "index.html")
         html = open(path, encoding="utf-8").read()
         assert "tag-exists" in html
-        assert "Target exists · will skip" in html
-        assert "The target already exists and is not empty; distribution will be skipped" in html
+        assert "Exists · will be skipped" in html
+        assert "This folder already exists and is not empty" in html
 
 
 class TestSkipSummaryNamesDirs:

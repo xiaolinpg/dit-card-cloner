@@ -101,7 +101,7 @@ DIT_METADATA_FILES = [
 DIT_ARTIFACT_SUFFIXES = [
     "_FINAL_MANIFEST.md5",
     "_REFERENCE_MANIFEST.md5",
-    "_QUICK_MANIFEST.log",   # produced by v0.8.0, now merged into DISTRIBUTION.log (kept for compatibility)
+    "_QUICK_MANIFEST.log",   # produced by v0.8.0, now merged into _DISTRIBUTION.log (kept for compatibility)
     "_DIT_REPORT.log",
     "_DISTRIBUTION.log",
     "_verify_diff.txt",

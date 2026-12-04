@@ -18,7 +18,7 @@ from .exceptions import DeviceConflictError
 # Mount points
 # ---------------------------------------------------------------------------
 def get_mount_point(path):
-    """Get the mount point of the path."""
+    """Return the mount point for a path."""
     path = os.path.abspath(path)
     while not os.path.ismount(path):
         parent = os.path.dirname(path)
@@ -679,8 +679,8 @@ def _classify_osascript_error(returncode, stderr):
         )
     if f"({_APPLESCRIPT_CANCELLED})" in text or "-128" in text:
         return BROWSE_CANCELLED, "Cancelled by the user"
-    # The second pattern is osascript's Chinese-locale wording for a user
-    # cancel; it is kept as unicode escapes to keep the source pure ASCII.
+    # The second pattern is osascript's user-cancel wording in the Chinese
+    # locale; it is kept as unicode escapes to keep the source pure ASCII.
     if "User canceled" in text or "\u7528\u6237\u53d6\u6d88" in text:
         return BROWSE_CANCELLED, "Cancelled by the user"
     return BROWSE_FAILED, text
@@ -759,12 +759,12 @@ def browse_macos_folder(prompt="Choose Folder", app="Finder"):
     code, error = _classify_osascript_error(result.returncode, result.stderr)
     hint = None
     if code == BROWSE_PERMISSION_DENIED:
-        hint = ("Open \"System Settings -> Privacy & Security -> Automation\" and tick "
+        hint = ("Open System Settings > Privacy & Security > Automation and enable "
                 f"\"{app}\" for the terminal you launched this program from; "
                 "or add that terminal under \"Full Disk Access\", then restart it. "
-                "You can also type the path directly into the input box.")
+                "You can also type the path straight into the field.")
     elif code == BROWSE_ACTIVATE_FAILED:
         hint = ("Switch to Finder manually first (click the desktop or the Finder icon in the Dock), then retry; "
-                "if it still fails, wait a few seconds and retry, or restart the terminal and retry. "
-                "You can also type the path directly into the input box.")
+                "if it still fails, wait a few seconds and try again, or restart the terminal. "
+                "You can also type the path straight into the field.")
     return _result(code, error=error, hint=hint)

@@ -955,13 +955,13 @@
     <div class="container">
         <header>
             <h1 id="pageTitle">🎬 PRO DIT TWO-PHASE CLONE</h1>
-            <p id="pageSubtitle">Two-phase safe cloning — independent slots / volume preflight</p>
+            <p id="pageSubtitle">Two-phase safe card cloning — three independent slots, volume checks built in</p>
         </header>
 
         <div class="sysinfo-bar" id="sysinfoBar">
             <span>v<span id="sysVersion">--</span></span>
             <span>Engine <span id="sysRsync">--</span> <span id="sysProtect"></span></span>
-            <span title="System directories filtered automatically">🛡️ <span id="sysPrune" style="cursor:help">--</span></span>
+            <span title="System folders filtered automatically">🛡️ <span id="sysPrune" style="cursor:help">--</span></span>
         </div>
 
         <div class="global-bar">
@@ -1042,16 +1042,16 @@
                     <label>Source path (card)</label>
                     <div class="input-row">
                         <input type="text" id="src1" placeholder="/Volumes/CARD1">
-                        <button class="btn-browse" id="btnSrc1" onclick="browseFolder('src1', 'Select source card 1', 'btnSrc1')">Browse…</button>
+                        <button class="btn-browse" id="btnSrc1" onclick="browseFolder('src1', 'Select source card 1', 'btnSrc1')">Choose…</button>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>First target parent</label>
+                    <label>First target parent folder</label>
                     <div class="input-row">
                         <input type="text" id="dest1" placeholder="/Volumes/RAID/">
-                        <button class="btn-browse" id="btnDest1" onclick="browseFolder('dest1', 'Select first target parent 1', 'btnDest1')">Browse…</button>
+                        <button class="btn-browse" id="btnDest1" onclick="browseFolder('dest1', 'Select first target parent 1', 'btnDest1')">Choose…</button>
                     </div>
-                    <div style="font-size:0.75rem; color:#555; margin-top:3px;">Creates [job name]/ under the parent</div>
+                    <div style="font-size:0.75rem; color:#555; margin-top:3px;">Creates a "job name" folder inside this parent</div>
                 </div>
                 <div class="form-group">
                     <label>Job name</label>
@@ -1065,7 +1065,7 @@
                 <button class="btn-resume-action" id="btnResume1" onclick="resumeCurrentPhase1(1)">🔄 Resume slot 1 Phase 1</button>
 
                 <div class="phase2-section" id="phase2Section1">
-                    <div class="section-label">Phase 2: redundant distribution</div>
+                    <div class="section-label">Phase 2: distribute to backup drives</div>
                     <div class="phase2-content">
                         <div class="form-group">
                             <label>Golden copy (first target)</label>
@@ -1074,17 +1074,17 @@
                                     <input type="text" id="firstTarget1" placeholder="Auto-filled or select (multi-select)" onclick="toggleCombo(1)">
                                     <div class="source-chips" id="srcChips1"></div>
                                 </div>
-                                <button class="btn-browse" id="btnFirstTarget1" onclick="browseFolder('firstTarget1', 'Select golden copy directory 1', 'btnFirstTarget1', true)">Browse… (multi-select)</button>
+                                <button class="btn-browse" id="btnFirstTarget1" onclick="browseFolder('firstTarget1', 'Select golden copy folder 1', 'btnFirstTarget1', true)">Choose… (multi-select)</button>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>Backup target directory</label>
+                            <label>Backup target folder</label>
                             <div class="input-row">
                                 <input type="text" id="backupDest1" placeholder="/Volumes/BACKUP/">
-                                <button class="btn-browse" id="btnBackup1" onclick="browseFolder('backupDest1', 'Select backup target directory 1', 'btnBackup1')">Browse…</button>
+                                <button class="btn-browse" id="btnBackup1" onclick="browseFolder('backupDest1', 'Select backup target folder 1', 'btnBackup1')">Choose…</button>
                             </div>
                         </div>
-                        <button class="btn-phase2" id="btnPhase2_1" onclick="startPhase2(1)">📤 Distribute to backup target</button>
+                        <button class="btn-phase2" id="btnPhase2_1" onclick="startPhase2(1)">📤 Distribute to backup</button>
                         <div class="completed-targets" id="completedTargets1"></div>
                     </div>
                 </div>
@@ -1111,16 +1111,16 @@
                     <label>Source path</label>
                     <div class="input-row">
                         <input type="text" id="src2" placeholder="/Volumes/CARD2">
-                        <button class="btn-browse" id="btnSrc2" onclick="browseFolder('src2', 'Select source card 2', 'btnSrc2')">Browse…</button>
+                        <button class="btn-browse" id="btnSrc2" onclick="browseFolder('src2', 'Select source card 2', 'btnSrc2')">Choose…</button>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>First target parent</label>
+                    <label>First target parent folder</label>
                     <div class="input-row">
                         <input type="text" id="dest2" placeholder="/Volumes/RAID/">
-                        <button class="btn-browse" id="btnDest2" onclick="browseFolder('dest2', 'Select first target parent 2', 'btnDest2')">Browse…</button>
+                        <button class="btn-browse" id="btnDest2" onclick="browseFolder('dest2', 'Select first target parent 2', 'btnDest2')">Choose…</button>
                     </div>
-                    <div style="font-size:0.75rem; color:#555; margin-top:3px;">Creates [job name]/ under the parent</div>
+                    <div style="font-size:0.75rem; color:#555; margin-top:3px;">Creates a "job name" folder inside this parent</div>
                 </div>
                 <div class="form-group">
                     <label>Job name</label>
@@ -1134,7 +1134,7 @@
                 <button class="btn-resume-action" id="btnResume2" onclick="resumeCurrentPhase1(2)">🔄 Resume slot 2 Phase 1</button>
 
                 <div class="phase2-section" id="phase2Section2">
-                    <div class="section-label">Phase 2: redundant distribution</div>
+                    <div class="section-label">Phase 2: distribute to backup drives</div>
                     <div class="phase2-content">
                         <div class="form-group">
                             <label>Golden copy (first target)</label>
@@ -1143,17 +1143,17 @@
                                     <input type="text" id="firstTarget2" placeholder="Auto-filled or select (multi-select)" onclick="toggleCombo(2)">
                                     <div class="source-chips" id="srcChips2"></div>
                                 </div>
-                                <button class="btn-browse" id="btnFirstTarget2" onclick="browseFolder('firstTarget2', 'Select golden copy directory 2', 'btnFirstTarget2', true)">Browse… (multi-select)</button>
+                                <button class="btn-browse" id="btnFirstTarget2" onclick="browseFolder('firstTarget2', 'Select golden copy folder 2', 'btnFirstTarget2', true)">Choose… (multi-select)</button>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>Backup target directory</label>
+                            <label>Backup target folder</label>
                             <div class="input-row">
                                 <input type="text" id="backupDest2" placeholder="/Volumes/BACKUP/">
-                                <button class="btn-browse" id="btnBackup2" onclick="browseFolder('backupDest2', 'Select backup target directory 2', 'btnBackup2')">Browse…</button>
+                                <button class="btn-browse" id="btnBackup2" onclick="browseFolder('backupDest2', 'Select backup target folder 2', 'btnBackup2')">Choose…</button>
                             </div>
                         </div>
-                        <button class="btn-phase2" id="btnPhase2_2" onclick="startPhase2(2)">📤 Distribute to backup target</button>
+                        <button class="btn-phase2" id="btnPhase2_2" onclick="startPhase2(2)">📤 Distribute to backup</button>
                         <div class="completed-targets" id="completedTargets2"></div>
                     </div>
                 </div>
@@ -1180,16 +1180,16 @@
                     <label>Source path</label>
                     <div class="input-row">
                         <input type="text" id="src3" placeholder="/Volumes/CARD3">
-                        <button class="btn-browse" id="btnSrc3" onclick="browseFolder('src3', 'Select source card 3', 'btnSrc3')">Browse…</button>
+                        <button class="btn-browse" id="btnSrc3" onclick="browseFolder('src3', 'Select source card 3', 'btnSrc3')">Choose…</button>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>First target parent</label>
+                    <label>First target parent folder</label>
                     <div class="input-row">
                         <input type="text" id="dest3" placeholder="/Volumes/RAID/">
-                        <button class="btn-browse" id="btnDest3" onclick="browseFolder('dest3', 'Select first target parent 3', 'btnDest3')">Browse…</button>
+                        <button class="btn-browse" id="btnDest3" onclick="browseFolder('dest3', 'Select first target parent 3', 'btnDest3')">Choose…</button>
                     </div>
-                    <div style="font-size:0.75rem; color:#555; margin-top:3px;">Creates [job name]/ under the parent</div>
+                    <div style="font-size:0.75rem; color:#555; margin-top:3px;">Creates a "job name" folder inside this parent</div>
                 </div>
                 <div class="form-group">
                     <label>Job name</label>
@@ -1203,7 +1203,7 @@
                 <button class="btn-resume-action" id="btnResume3" onclick="resumeCurrentPhase1(3)">🔄 Resume slot 3 Phase 1</button>
 
                 <div class="phase2-section" id="phase2Section3">
-                    <div class="section-label">Phase 2: redundant distribution</div>
+                    <div class="section-label">Phase 2: distribute to backup drives</div>
                     <div class="phase2-content">
                         <div class="form-group">
                             <label>Golden copy (first target)</label>
@@ -1212,17 +1212,17 @@
                                     <input type="text" id="firstTarget3" placeholder="Auto-filled or select (multi-select)" onclick="toggleCombo(3)">
                                     <div class="source-chips" id="srcChips3"></div>
                                 </div>
-                                <button class="btn-browse" id="btnFirstTarget3" onclick="browseFolder('firstTarget3', 'Select golden copy directory 3', 'btnFirstTarget3', true)">Browse… (multi-select)</button>
+                                <button class="btn-browse" id="btnFirstTarget3" onclick="browseFolder('firstTarget3', 'Select golden copy folder 3', 'btnFirstTarget3', true)">Choose… (multi-select)</button>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>Backup target directory</label>
+                            <label>Backup target folder</label>
                             <div class="input-row">
                                 <input type="text" id="backupDest3" placeholder="/Volumes/BACKUP/">
-                                <button class="btn-browse" id="btnBackup3" onclick="browseFolder('backupDest3', 'Select backup target directory 3', 'btnBackup3')">Browse…</button>
+                                <button class="btn-browse" id="btnBackup3" onclick="browseFolder('backupDest3', 'Select backup target folder 3', 'btnBackup3')">Choose…</button>
                             </div>
                         </div>
-                        <button class="btn-phase2" id="btnPhase2_3" onclick="startPhase2(3)">📤 Distribute to backup target</button>
+                        <button class="btn-phase2" id="btnPhase2_3" onclick="startPhase2(3)">📤 Distribute to backup</button>
                         <div class="completed-targets" id="completedTargets3"></div>
                     </div>
                 </div>
@@ -1247,9 +1247,9 @@
         // Per-slot SSE connection and job_id
         let slotConnections = {}; // { slot: { eventSource, jobId } }
         // Multi-select sources for Phase 2 (one list per slot). Selection is limited
-        // to one level; changing directories clears it, so no duplicates or nesting.
+        // to one level; changing folders clears it, so no duplicates or nesting.
         let slotSourceDirs = { 1: [], 2: [], 3: [] };
-        // Batch position { slot: {index, total} }. Large directories make the
+        // Batch position { slot: {index, total} }. Large folders make the
         // "Batch 2/5" line scroll out of the log, so cache it when seen.
         let slotBatchPos = {};
         // Batch plan (order + bytes per directory) for overall percent and ETA.
@@ -1284,7 +1284,7 @@
 
         // Pick a sensible start directory: prefer non-system external volumes (cards/drives),
         // then any external volume, and only then the first entry. The system volume is
-        // useless here and would list system directories such as bin/ and dev/.
+        // useless here and would list system folders such as bin/ and dev/.
         function pickStartupSpot(spots) {
             if (!spots || !spots.length) return null;
             const devices = spots.filter(sp => sp.group === 'devices');
@@ -1312,7 +1312,7 @@
             // parent of the selected directory (so the selection stays visible), then startPath,
             // and finally the first start point (usually "All Volumes").
             const presetParent = preset.length ? parentPath(preset[0]) : '';
-            // The multi-select summary ("N directories selected") is not a path; do not navigate to it
+            // The multi-select summary ("N folders selected") is not a path; do not navigate to it
             const target = (preset.length ? presetParent : current)
                 || startPath || '';
             if (target) {
@@ -1529,8 +1529,8 @@
             if (browserTarget.multi) {
                 const n = browserTarget.picked.size;
                 statusEl.textContent = `${total} folders · ${n} selected`
-                    + (n ? '' : ' (check subfolders, or select this directory)');
-                selectBtn.textContent = n ? `Select ${n}` : 'Select this folder';
+                    + (n ? '' : ' (select subfolders, or use this folder)');
+                selectBtn.textContent = n ? `Select ${n} folders` : 'Select this folder';
             } else {
                 statusEl.textContent = `${total} folders`;
                 selectBtn.textContent = 'Select';
@@ -1594,7 +1594,7 @@
                 return;
             }
             el.innerHTML = `
-                <div class="combo-head">${dirs.length} directories selected (distributed serially, in order)</div>
+                <div class="combo-head">${dirs.length} folders selected (copied one at a time, in order)</div>
                 ${dirs.map((p, i) => `
                     <div class="src-chip">
                         <span class="src-chip-path" title="${escapeHtml(p)}">${escapeHtml(p)}</span>
@@ -1617,7 +1617,7 @@
             const dirs = slotSourceDirs[slot] || [];
             if (!inp) return;
             if (dirs.length > 1) {
-                inp.value = `${dirs.length} directories selected`;
+                inp.value = `${dirs.length} folders selected`;
                 inp.readOnly = true;
                 inp.classList.add('multi');
                 if (wrap) wrap.classList.add('has-multi');
@@ -1626,7 +1626,7 @@
                 inp.classList.remove('multi');
                 if (wrap) wrap.classList.remove('has-multi');
                 if (dirs.length === 1) inp.value = dirs[0];
-                else if (/^\d+ directories selected$/.test(inp.value)) inp.value = '';
+                else if (/^\d+ folders selected$/.test(inp.value)) inp.value = '';
             }
         }
 
@@ -1661,16 +1661,16 @@
 
         const STATUS_MAP = {
             waiting: { cls: 'badge-waiting', text: 'Waiting' },
-            pending: { cls: 'badge-running', text: 'Waiting' },
-            phase1_checking: { cls: 'badge-running', text: 'Phase 1 preflight' },
+            pending: { cls: 'badge-running', text: 'Queued' },
+            phase1_checking: { cls: 'badge-running', text: 'Phase 1: checking' },
             phase1_syncing: { cls: 'badge-running', text: 'Phase 1 copying' },
             phase1_hashing: { cls: 'badge-running', text: 'Phase 1 verifying' },
-            phase1_complete: { cls: 'badge-ready', text: 'Phase 1 done' },
+            phase1_complete: { cls: 'badge-ready', text: 'Phase 1 complete' },
             phase2_distributing: { cls: 'badge-running', text: 'Phase 2 distributing' },
         phase2_copying: { cls: 'badge-running', text: 'Phase 2 copying' },
         phase2_verifying: { cls: 'badge-running', text: 'Phase 2 verifying' },
         phase2_logging: { cls: 'badge-running', text: 'Phase 2 logging' },
-            success: { cls: 'badge-success', text: 'Passed' },
+            success: { cls: 'badge-success', text: 'Complete' },
             partial: { cls: 'badge-running', text: 'Partial' },
             paused: { cls: 'badge-failed', text: 'Paused' },
             resuming: { cls: 'badge-running', text: 'Resuming' },
@@ -1880,7 +1880,7 @@
                 openResumeModalFromPanel(location, phase);
             } else {
                 // Phase 2: the user fills in first_target and backupDest
-                alert('For Phase 2 resume, choose a slot and set the backup target directory');
+                alert('To resume Phase 2, choose a slot and set the backup target folder');
             }
         }
 
@@ -1954,7 +1954,7 @@
 
         async function resumePhase1BySlot(slot, src, dest, name) {
             if (!src || !dest || !name) {
-                alert('Slot ' + slot + ': fill in the source path, target directory, and job name');
+                alert('Slot ' + slot + ': choose a source card, a first target parent folder, and a job name');
                 return;
             }
             const btn = document.getElementById('btnResume' + slot);
@@ -1989,7 +1989,7 @@
 
         async function startPhase1Core(slot, src, dest, name, filterJunk, forceNew) {
             if (!src || !dest || !name) {
-                alert('Slot ' + slot + ': fill in the source path, target directory, and job name');
+                alert('Slot ' + slot + ': choose a source card, a first target parent folder, and a job name');
                 return;
             }
 
@@ -2050,11 +2050,11 @@
             const dirs = (slotSourceDirs[slot] || []).slice();
 
             if (!backupDest) {
-                alert('Set the backup target directory');
+                alert('Set the backup target folder');
                 return;
             }
 
-            // Multiple directories selected: use serial batch distribution
+            // Multiple folders selected: use serial batch distribution
             if (dirs.length >= 2) {
                 return startBatchForSlot(slot, backupDest, dirs);
             }
@@ -2076,7 +2076,7 @@
             } else if (firstTarget) {
                 body.first_target = firstTarget;
             } else {
-                alert('Slot ' + slot + ': no golden copy available; set the first target directory or finish Phase 1');
+                alert('Slot ' + slot + ': no golden copy yet. Choose a first target, or finish Phase 1 first');
                 return;
             }
 
@@ -2102,7 +2102,7 @@
                     // Already confirmed but asked again: report an error instead of
                     // retrying recursively (avoids a dialog loop).
                     if (allowUnsealed) {
-                        throw new Error('Distribution already confirmed, but the server asks again; refresh and retry');
+                        throw new Error('The server asked for confirmation again. Reload the page and try again.');
                     }
                     const pv = data.preview || {};
                     const ok = await showUnsealedConfirm(pv, slot);
@@ -2159,7 +2159,7 @@
                 overlay.className = 'modal-overlay show unsealed-confirm-overlay';
                 overlay.innerHTML = `
                   <div class="modal-box" style="max-width:560px;">
-                    <div class="modal-title">⚠️ This directory has no first-round seal</div>
+                    <div class="modal-title">⚠️ This folder has no Phase 1 seal</div>
                     <div style="color:#ffaa00;margin-bottom:14px;font-size:13px;">
                       Only a quick verify (file count + size) will run. <b>No MD5 will be computed.</b>
                     </div>
@@ -2179,17 +2179,17 @@
                       <div class="unsealed-meta">
                         Free space ${escapeHtml(tgt.free_human || 'unknown')}
                         ${enough
-                          ? '<span style="color:#00ff88;">· enough space</span>'
-                          : '<span style="color:#ff4444;">· not enough space</span>'}
+                          ? '<span style="color:#00ff88;">· enough free space</span>'
+                          : '<span style="color:#ff4444;">· not enough free space</span>'}
                         ${tgt.exists
-                          ? '<br><span style="color:#ffaa00;">⚠️ The target already exists and is not empty; distribution will be skipped (no overwrite)</span>'
+                          ? '<br><span style="color:#ffaa00;">⚠️ This folder already exists and is not empty. Nothing will be overwritten, and the copy will be skipped</span>'
                           : ''}
                       </div>
                     </div>
                     <div class="modal-actions">
                       <button class="btn-cancel" id="unsealedCancel">Cancel</button>
                       <button class="btn-confirm" id="unsealedOk"
-                              ${enough ? '' : 'disabled'}>Continue</button>
+                              ${enough ? '' : 'disabled'}>Copy without verification</button>
                     </div>
                   </div>`;
                 document.body.appendChild(overlay);
@@ -2223,17 +2223,17 @@
                             ${d.sealed ? '✅ Sealed' : '⚠️ No seal'}
                         </span>
                         ${d.target_exists
-                          ? '<span class="batch-tag tag-exists">Target exists · will skip</span>'
+                          ? '<span class="batch-tag tag-exists">Exists · will be skipped</span>'
                           : ''}
                         ${d.error
-                          ? '<span class="batch-tag tag-exists">Scan failed</span>'
+                          ? '<span class="batch-tag tag-exists">Could not scan</span>'
                           : ''}
                     </div>`).join('');
 
                 const warning = unsealed
                     ? `<div style="color:#ffaa00;margin-bottom:12px;font-size:13px;">
-                         ${unsealed} directories have no first-round seal; only a quick verify
-                         (count + size) will run. <b>No MD5 will be computed.</b>
+                         ${unsealed} folders have no seal from Phase 1. Only a quick check
+                         (file count and size) will run. <b>No MD5 will be computed.</b>
                        </div>`
                     : '';
 
@@ -2241,24 +2241,24 @@
                 overlay.className = 'modal-overlay show batch-confirm-overlay';
                 overlay.innerHTML = `
                   <div class="modal-box" style="max-width:640px;">
-                    <div class="modal-title">📤 Distribute ${dirs.length} directories</div>
+                    <div class="modal-title">📤 Distribute ${dirs.length} folders</div>
                     ${warning}
                     <div class="batch-confirm-list">${rows}</div>
                     <div class="batch-confirm-foot">
                       <div class="unsealed-path">${escapeHtml(tgt.dest || '')}</div>
                       <div class="unsealed-meta">
-                        Total ${dirs.length} directories · ${plan.total_files || 0} files ·
+                        Total ${dirs.length} folders · ${plan.total_files || 0} files ·
                         ${escapeHtml(humanBytes(totalBytes))}
                         · free ${escapeHtml(tgt.free_human || 'unknown')}
                         ${enough
-                          ? '<span style="color:#00ff88;">· enough space</span>'
-                          : '<span style="color:#ff4444;">· not enough space</span>'}
+                          ? '<span style="color:#00ff88;">· enough free space</span>'
+                          : '<span style="color:#ff4444;">· not enough free space</span>'}
                       </div>
                     </div>
                     <div class="modal-actions">
                       <button class="btn-cancel" id="batchConfirmCancel">Cancel</button>
                       <button class="btn-confirm" id="batchConfirmOk"
-                              ${enough ? '' : 'disabled'}>Start</button>
+                              ${enough ? '' : 'disabled'}>Start distribution</button>
                     </div>
                   </div>`;
                 document.body.appendChild(overlay);
@@ -2287,7 +2287,7 @@
             if (inp) inp.disabled = true;
             if (dst) dst.disabled = true;
             document.getElementById('log' + slot).innerHTML =
-                `Scanning ${dirs.length} directories...`;
+                `Scanning ${dirs.length} folders...`;
             document.getElementById('footer' + slot).textContent = 'Scanning...';
             try {
                 let plan = null;
@@ -2299,7 +2299,7 @@
                     if (data.error) throw new Error(data.error);
                     if (!data.need_confirm) break;
                     if (attempt === 1) {
-                        throw new Error('Plan validation failed; refresh and retry');
+                        throw new Error('The backup plan is out of date. Reload the page and try again.');
                     }
                     plan = data.plan;
                     const ok = await showBatchPlanConfirm(plan);
@@ -2310,7 +2310,7 @@
                     }
                 }
                 if (!data || data.need_confirm) {
-                    throw new Error('Could not obtain a distribution plan');
+                    throw new Error('Could not build a backup plan. Check the source folders and try again.');
                 }
                 // Keep the plan for overall ETA
                 slotBatchPlan[slot] = plan;
@@ -2371,14 +2371,14 @@
             const task = slotLatest[slot];
             const conn = slotConnections[slot];
             if (!conn || !conn.jobId) {
-                alert('Slot ' + slot + ' has no running job');
+                alert('Slot ' + slot + ' has no job running');
                 return;
             }
             const detail = lastProgressDetail(task && task.logs,
                                              task && task.progress);
             const progressLine = detail
                 ? `${detail.done} / ${detail.total} files done (${detail.pct.toFixed(1)}%)`
-                : 'Current progress unknown';
+                : 'Current progress: unknown';
 
             const overlay = document.createElement('div');
             overlay.className = 'modal-overlay show stop-confirm-overlay';
@@ -2582,7 +2582,7 @@
                                                  currentPct, curSpeed);
                     if (overall) {
                         batchOverallPct = overall.pct;
-                        footerText += ` · directory ${overall.index}/${overall.total}`;
+                        footerText += ` · folder ${overall.index} of ${overall.total}`;
                         if (overall.eta !== null) {
                             footerText += ' · ' + formatEta(Math.round(overall.eta));
                         }
@@ -2590,7 +2590,7 @@
                         // No plan: fall back to per-directory ETA
                         const p = slotBatchPos[slot];
                         if (p && p.total > 1) {
-                            footerText += ` · directory ${p.index}/${p.total}`;
+                            footerText += ` · folder ${p.index} of ${p.total}`;
                         }
                         const eta = hasProgress && prog.eta > 0
                             ? prog.eta : lastEtaSeconds(task.logs);
@@ -2714,7 +2714,7 @@
             const input = document.getElementById(inputId);
             if (!input) {
                 console.error('Input not found:', inputId);
-                alert('UI error; please refresh the page');
+                alert('Something went wrong with the page. Reload and try again.');
                 return;
             }
             await openBrowser(inputId, undefined, !!multi);
@@ -2745,8 +2745,8 @@
                     const pruneEl = document.getElementById('sysPrune');
                     if (pruneEl) {
                         const dirs = Array.isArray(info.prune_dirs) ? info.prune_dirs : [];
-                        pruneEl.textContent = dirs.length + ' system directories filtered';
-                        pruneEl.title = dirs.length ? dirs.join('\n') : 'No filter directories configured';
+                        pruneEl.textContent = dirs.length + ' system folders filtered';
+                        pruneEl.title = dirs.length ? dirs.join('\n') : 'No filter folders configured';
                     }
                     document.title = '🎬 DIT — Two-Phase Safe Card Cloning v' + info.version;
                     document.getElementById('pageSubtitle').textContent =

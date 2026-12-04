@@ -21,7 +21,7 @@ class TestMultiSelectContract:
     def test_first_target_browse_enables_multi(self):
         html = _html()
         assert html.count("browseFolder('firstTarget") == 3
-        assert html.count(", true)\">Browse… (multi-select)</button>") == 3, \
+        assert html.count(", true)\">Choose… (multi-select)</button>") == 3, \
             "the golden-copy browse button of all three slots must enable multi-select"
 
     def test_other_browse_stays_single(self):
@@ -95,7 +95,7 @@ class TestChipsDropdown:
 
     def test_input_shows_summary_when_multi(self):
         html = _html()
-        assert "${dirs.length} directories selected" in html
+        assert "${dirs.length} folders selected" in html
         assert "inp.readOnly = true" in html
 
     def test_click_input_toggles(self):

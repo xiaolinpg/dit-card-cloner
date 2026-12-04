@@ -109,7 +109,7 @@ class TestFrontendConfirmModal:
 
     def test_insufficient_space_disables_confirm(self):
         html = _html()
-        assert "${enough ? '' : 'disabled'}>Start</button>" in html
+        assert "${enough ? '' : 'disabled'}>Start distribution</button>" in html
 
     def test_escape_cancels(self):
         html = _html()
@@ -119,9 +119,9 @@ class TestFrontendConfirmModal:
         """When the plan does not match dirs the server returns a new plan; the frontend retries only once."""
         html = _html()
         assert "attempt < 2" in html
-        assert "Plan validation failed; refresh and retry" in html
+        assert "The backup plan is out of date. Reload the page and try again." in html
 
     def test_dialog_always_shown(self):
         """Sealed or not, a batch always confirms the plan first."""
         html = _html()
-        assert "Distribute ${dirs.length} directories" in html
+        assert "Distribute ${dirs.length} folders" in html

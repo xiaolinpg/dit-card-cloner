@@ -22,7 +22,7 @@ venv/bin/python -B -m pytest tests/ -q -p no:cacheprovider
 
 - **English only.** Comments, docstrings, log lines, error messages, UI text,
   and test messages are written in English. `tests/test_english_only.py`
-  enforces this and fails on any CJK character.
+  enforces this and fails if it finds any CJK character.
 - **ASCII punctuation** in source and documentation. No full-width characters.
 - **Stable contracts.** Do not rename these without a migration plan:
   - artifact names: `*_FINAL_MANIFEST.md5`, `*_DISTRIBUTION.log`,
@@ -30,7 +30,7 @@ venv/bin/python -B -m pytest tests/ -q -p no:cacheprovider
   - log tags and progress format: `[P1]`, `[P2]`, `ETA 123s`
   - state codes: `phase1_syncing`, `phase2_copying`, `paused`, `cancelled`
   - API JSON field names
-- **Tests assert behavior, not wording**, wherever possible. When wording is
+- **Wherever possible, tests assert behavior rather than wording.** When wording is
   part of a contract (for example a log line parsed by the frontend), update
   both sides in the same change.
 

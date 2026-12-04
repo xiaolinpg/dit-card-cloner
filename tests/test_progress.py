@@ -245,7 +245,7 @@ class TestFrontendProgress:
         # Literal is the Chinese "whole batch" footer text the frontend no longer emits;
         # kept escaped to stay CJK-free (see test_english_only).
         assert "\u6574\u6279 ${overall.pct" not in html
-        assert "directory ${overall.index}/${overall.total}" in html
+        assert "folder ${overall.index} of ${overall.total}" in html
 
     def test_current_file_in_tooltip_only(self):
         html = self._html()

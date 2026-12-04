@@ -109,7 +109,7 @@ def _warn_skipped_symlinks(cwd, log_func):
 
     A separate metadata-only -type l traversal gives an explicit warning when
     symlinks are found, so a backup is never believed complete when link files
-    were actually missed.
+    were in fact missed.
     """
     if not log_func:
         return

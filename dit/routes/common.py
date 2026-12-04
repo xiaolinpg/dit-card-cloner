@@ -49,7 +49,7 @@ def api_cancel():
             return jsonify({"ok": True, "job_id": job_id, "slot": slot,
                             "status": config.STATE_CANCELLING})
         if status not in config.RUNNING_STATES:
-            return jsonify({"error": "The job has already finished and cannot be cancelled"}), 409
+            return jsonify({"error": "The job has already finished and can no longer be cancelled"}), 409
 
     if not cancel.request(job_id):
         return jsonify({"error": "Could not create the cancel flag"}), 500
@@ -109,7 +109,7 @@ def api_browse():
 
     result = disk.browse_macos_folder(prompt, app=app)
     log_write(None, None,
-              f"📂 Browse returned: {result.get('path')!r} "
+              f"📂 Folder picker returned: {result.get('path')!r} "
               f"(code={result.get('code')}, app={app})")
     return jsonify({
         "path": result.get("path"),

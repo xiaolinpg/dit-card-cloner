@@ -43,7 +43,7 @@ class TestUnsealedConfirmLoop:
 
     def test_second_confirm_is_an_error(self):
         html = _html()
-        assert "Distribution already confirmed, but the server asks again" in html, \
+        assert "The server asked for confirmation again" in html, \
             "a second need_confirm after confirming must raise an error, not reopen the dialog"
 
     def test_overlay_not_stacked(self):

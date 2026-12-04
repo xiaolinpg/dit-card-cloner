@@ -3,6 +3,51 @@
 All notable changes to this project are documented here.
 This project follows semantic versioning.
 
+## [0.1.1] — 2026-12-04
+
+Editorial pass: removed translation traces left by the initial Chinese-to-English
+conversion. No behavior changes.
+
+### UI and messages
+
+- Rewrote comma-spliced hints such as `The source card is not connected, please
+  reconnect it` as complete sentences with a direct instruction
+- Replaced `please + verb` appeals throughout (a literal rendering of the Chinese habit of
+  appending an interjection before the verb) with plain instructions
+- Made destructive-action buttons name the action: `Copy without verification`,
+  `Start distribution`
+- Fixed ungrammatical and unclear strings: `will skip` to `will be skipped`,
+  `has no running job` to `has no job running`, `Current progress unknown` to
+  `Current progress: unknown`
+- Made error messages actionable, for example `Could not build a backup plan.
+  Check the source folders and try again.`
+- Distinguished state badges that shared a label: `pending` now reads `Queued`,
+  the success badge reads `Complete`
+
+### Terminology
+
+- Unified `folder` for anything the user picks in the UI (was a mix of
+  `directory`/`folder`/`parent`)
+- Unified the Phase 2 verb on `distribute` (`Distribute to backup`,
+  `Start distribution`)
+- Relabelled `First target parent` to `First target parent folder` and
+  `Backup target directory` to `Backup target folder`
+- Browser buttons now read `Choose…` instead of `Browse…` (the label for the
+  control that opens a picker)
+- `Phase 1 preflight` now reads `Phase 1: checking`; `Phase 2: redundant
+  distribution` now reads `Phase 2: distribute to backup drives`
+
+### Documentation
+
+- Rewrote the README opening paragraph, feature list, and safety table as
+  native English prose instead of translated fragments
+- Removed internal jargon from user-facing docs (`in-flight bytes`, `guard`)
+
+### Verified
+
+- No CJK characters or full-width punctuation anywhere in tracked text files
+- 422 tests passing
+
 ## [0.1.0] — 2026-12-04
 
 First public English release. Functionality matches the Chinese edition at
@@ -18,7 +63,7 @@ and tests have been rewritten in English.
 - Batch distribution with an explicit plan confirmation step
 - Resumable jobs after refresh, restart, or drive disconnect
 - Per-slot mid-task cancellation, including force-stop fallback
-- Live progress driven by in-flight bytes, with tooltip detail
+- Live progress based on bytes written, with file details on hover
 - Sleep prevention for the duration of a job
 - Built-in Finder-style directory browser with multi-select
 - Safety guards for same-volume targets, duplicate names, and unsealed sources

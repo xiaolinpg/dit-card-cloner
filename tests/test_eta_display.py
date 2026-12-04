@@ -121,7 +121,7 @@ class TestBatchPosition:
         html = _html()
         idx = html.index("const p = slotBatchPos[slot];")
         body = html[idx:idx + 400]
-        assert body.index("directory ${p.index}/${p.total}") < body.index("formatEta(eta)")
+        assert body.index("folder ${p.index} of ${p.total}") < body.index("formatEta(eta)")
 
     def test_final_states_unlock_inputs(self):
         """partial / conflict must also re-enable the inputs, otherwise nothing can be done after the job ends."""

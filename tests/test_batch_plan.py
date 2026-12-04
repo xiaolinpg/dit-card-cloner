@@ -225,7 +225,7 @@ class TestFrontendPlanWiring:
 
     def test_footer_shows_position_not_duplicate_pct(self):
         html = self._html()
-        assert "directory ${overall.index}/${overall.total}" in html
+        assert "folder ${overall.index} of ${overall.total}" in html
         # The percentage lives only in the progress bar; the footer no longer repeats "whole batch 42%"
         # Literal is the Chinese "whole batch" footer text the frontend no longer emits;
         # kept escaped to stay CJK-free (see test_english_only).

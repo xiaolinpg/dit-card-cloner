@@ -43,7 +43,7 @@ def create_job(slot, src, dest, name, filter_junk=True,
         cleanup_old_jobs()
         jobs[job_id] = {
             "overall_status": config.STATE_RUNNING,
-            "overall_message": f"Slot {slot} running...",
+            "overall_message": f"Slot {slot} is running...",
             "tasks": {},
         }
         job_create_time[job_id] = time.time()

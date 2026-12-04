@@ -9,7 +9,7 @@ Why a file instead of an Event:
 - `Manager().Event()` would work, but needs an extra manager process
 
 A file flag is simple, cross-platform, and can be constructed directly in tests.
-A flag left behind after a server crash only affects the same job_id.
+A flag left behind after a server crash affects only that one job_id.
 
 Convention:
 
@@ -57,7 +57,7 @@ def is_requested(job_id):
 
 
 def check(cancel_path, last_check):
-    """Time-throttled check for the chunk loops of the workers.
+    """Throttled cancellation check used inside chunk loops.
 
     Returns (cancelled, new_check_time). The flag is only stat'ed once every
     config.CANCEL_CHECK_INTERVAL seconds, so there is no syscall per 8MB chunk.

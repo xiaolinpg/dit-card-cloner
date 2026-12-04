@@ -112,7 +112,7 @@ def save(first_target, state):
 
 
 def save_backup_state(backup_target, state):
-    """Write the job state of the backup target."""
+    """Save the backup target's job state."""
     path = backup_job_state_path(backup_target)
     tmp = path + ".tmp"
     state["updated_at"] = _now_iso()
@@ -494,7 +494,7 @@ def verify_done_files(first_target, state, workers=4, log_func=None):
             ]
 
         if log_func and missing_list:
-            log_func(f"⚠️ {len(missing_list)} files missing on the target, they will be copied again")
+            log_func(f"⚠️ {len(missing_list)} files are missing from the target; they will be copied again")
 
         return not (failed_list or missing_list), failed_list, missing_list
 
@@ -537,7 +537,7 @@ def new_backup_state(job_state, backup_target, backup_name,
 
 
 def load_backup_state(backup_target):
-    """Read the job state of the backup target."""
+    """Load the backup target's job state."""
     path = backup_job_state_path(backup_target)
     return load_from_path(path)
 
