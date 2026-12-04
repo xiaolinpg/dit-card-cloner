@@ -321,6 +321,20 @@
             border-bottom: 1px solid #333;
         }
 
+        /* One-line explanation under a section label. */
+        .section-note {
+            font-size: 0.75rem;
+            color: #777;
+            line-height: 1.5;
+            margin: -6px 0 10px;
+        }
+        .section-note code {
+            background: #1a1a1a;
+            padding: 1px 4px;
+            border-radius: 3px;
+            color: #999;
+        }
+
         .connection-status {
             position: fixed;
             top: 10px;
@@ -1067,6 +1081,24 @@
                 <div class="phase2-section" id="phase2Section1">
                     <div class="section-label">Phase 2: distribute to backup drives</div>
                     <div class="phase2-content">
+                        <div class="section-note">
+                            Copies the golden copy to one or more backup drives.
+                            Phase 1 re-creates and checks every MD5; this phase
+                            only checks file count and size. To re-verify later, run
+                            <code>md5 -c</code> inside the backup folder.
+                        </div>
+                        <div class="section-note">
+                            Copies the golden copy to one or more backup drives.
+                            Phase 1 re-creates and checks every MD5; this phase
+                            only checks file count and size. To re-verify later, run
+                            <code>md5 -c</code> inside the backup folder.
+                        </div>
+                        <div class="section-note">
+                            Copies the golden copy to one or more backup drives.
+                            Phase 1 re-creates and checks every MD5; this phase
+                            only checks file count and size. To re-verify later, run
+                            <code>md5 -c</code> inside the backup folder.
+                        </div>
                         <div class="form-group">
                             <label>Golden copy (first target)</label>
                             <div class="input-row">

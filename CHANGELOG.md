@@ -3,6 +3,24 @@
 All notable changes to this project are documented here.
 This project follows semantic versioning.
 
+## [0.1.2] — 2026-12-04
+
+### UI
+
+- Each slot's Phase 2 section now explains what "distribute" means and how it
+  differs from Phase 1: Phase 1 re-creates and checks every MD5, while Phase 2
+  only checks file count and size, with a hint to run `md5 -c` in the backup
+  folder for a later full verification.
+  Previously the UI used "distribute" and "copy" without stating the
+  verification difference, which made the two phases look interchangeable.
+
+### Tests
+
+- Added `tests/test_phase2_explained.py` (3 cases) asserting that all three
+  slots carry the note, that it states the verification difference, and that
+  it never claims a full verification.
+- 422 -> 425.
+
 ## [0.1.1] — 2026-12-04
 
 Editorial pass: removed translation traces left by the initial Chinese-to-English
