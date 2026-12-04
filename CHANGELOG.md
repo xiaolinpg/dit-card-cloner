@@ -3,6 +3,23 @@
 All notable changes to this project are documented here.
 This project follows semantic versioning.
 
+## [0.1.3] — 2026-12-04
+
+### Fixed
+
+- The Phase 2 explanation added in 0.1.2 was rendered three times inside slot 1
+  and not at all in slots 2 and 3. The insert loop used
+  `str.replace(old, new, 1)`, and because the replacement text contains the
+  search text, every iteration matched the block it had just inserted.
+  Each slot now shows exactly one note.
+
+### Tests
+
+- `tests/test_phase2_explained.py` now asserts the note's position per slot
+  rather than only the total count, which is what let the duplicate through.
+  4 of its 5 cases fail against the broken markup.
+- 425 -> 427.
+
 ## [0.1.2] — 2026-12-04
 
 ### UI
