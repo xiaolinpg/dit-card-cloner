@@ -1,0 +1,2772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 DIT — Two-Phase Safe Card Cloning</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #0a0a0a;
+            color: #e0e0e0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header {
+            text-align: center;
+            padding: 25px 0;
+            border-bottom: 2px solid #333;
+            margin-bottom: 25px;
+        }
+        header h1 { font-size: 1.7rem; color: #ff6b6b; letter-spacing: 2px; }
+        header p { color: #888; font-size: 0.85rem; margin-top: 6px; }
+
+        .global-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 20px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .global-status { display: flex; align-items: center; gap: 12px; }
+        .status-badge {
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .badge-waiting { background: #444; color: #aaa; }
+        .badge-running { background: #1a4d1a; color: #4dff4d; }
+        .badge-success { background: #1a4d2e; color: #00ff88; }
+        .badge-failed { background: #4d1a1a; color: #ff4444; }
+        .badge-ready { background: #1a3a4d; color: #66ccff; }
+
+        .sysinfo-bar {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 8px 0;
+            margin-bottom: 15px;
+            font-size: 0.75rem;
+            color: #666;
+        }
+        .sysinfo-bar span { display: inline-flex; align-items: center; gap: 4px; }
+
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .slot-card {
+            background: #141414;
+            border: 1px solid #2a2a2a;
+            border-radius: 10px;
+            padding: 18px;
+            position: relative;
+            transition: border-color 0.3s;
+        }
+        .slot-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+        .slot-title { font-weight: 600; color: #ccc; font-size: 0.95rem; }
+        .slot-head-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        /* Stop button: low visual weight, red only on hover, to avoid misclicks */
+        .btn-stop {
+            background: transparent;
+            border: 1px solid #3a3f47;
+            color: #8a919c;
+            border-radius: 5px;
+            padding: 4px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: color 0.15s, border-color 0.15s;
+        }
+        .btn-stop:hover { color: #ff6666; border-color: #ff6666; }
+        .btn-stop-danger {
+            background: transparent;
+            border: 1px solid #ff6666;
+            color: #ff6666;
+            border-radius: 6px;
+            padding: 9px 18px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .btn-stop-danger:hover { background: rgba(255, 102, 102, 0.12); }
+        .btn-stop:disabled {
+            color: #59606b;
+            border-color: #2a2f36;
+            cursor: not-allowed;
+        }
+        .slot-indicator {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: #555;
+        }
+        .ind-waiting { background: #555; }
+        .ind-running { background: #4dff4d; box-shadow: 0 0 8px #4dff4d; }
+        .ind-success { background: #00ff88; }
+        .ind-error { background: #ff4444; box-shadow: 0 0 8px #ff4444; }
+        .ind-ready { background: #66ccff; box-shadow: 0 0 8px #66ccff; }
+
+        .form-group { margin-bottom: 12px; }
+        label {
+            display: block;
+            margin-bottom: 4px;
+            color: #888;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .input-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 10px 12px;
+            background: #0f0f0f;
+            border: 1px solid #3a3a3a;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 0.9rem;
+        }
+        input[type="text"]:focus { outline: none; border-color: #ff6b6b; }
+        input[type="text"]:disabled {
+            background: #1a1a1a;
+            color: #555;
+            cursor: not-allowed;
+        }
+        .btn-browse {
+            padding: 10px 14px;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: #ccc;
+            font-size: 0.8rem;
+            cursor: pointer;
+            white-space: nowrap;
+            min-width: 60px;
+            transition: all 0.2s;
+        }
+        .btn-browse:hover {
+            background: #333;
+            border-color: #ff6b6b;
+            color: #fff;
+        }
+        .btn-browse:active { transform: scale(0.95); }
+        .btn-browse:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: #222;
+            border-color: #333;
+        }
+        .btn-browse.busy {
+            background: #ff6b6b;
+            color: #fff;
+            border-color: #ff6b6b;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: #aaa;
+            margin-bottom: 10px;
+        }
+        .checkbox-group input { width: 16px; height: 16px; accent-color: #ff6b6b; }
+        .checkbox-group label { margin: 0; color: #aaa; font-size: 0.85rem; }
+
+        .phase2-section {
+            background: #0f0f0f;
+            border: 1px solid #2a4a6a;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+        .phase2-section.locked {
+            border-color: #333;
+            opacity: 0.6;
+        }
+        .phase2-section.locked::after {
+            content: "🔒 Finish Phase 1 first";
+            display: block;
+            text-align: center;
+            color: #666;
+            font-size: 0.85rem;
+            padding: 10px;
+        }
+        .phase2-section.locked .phase2-content {
+            pointer-events: none;
+            filter: grayscale(0.8);
+        }
+
+        .btn-phase1 {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-phase1:hover { opacity: 0.9; }
+        .btn-phase1:disabled { background: #444; cursor: not-allowed; opacity: 0.6; }
+
+        .btn-resume-action {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #ffaa00, #cc8800);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            display: none;
+        }
+        .btn-resume-action:hover { opacity: 0.9; }
+        .btn-resume-action:disabled { background: #444; cursor: not-allowed; opacity: 0.6; }
+
+        .btn-phase2 {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #4488ff, #3366dd);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .btn-phase2:hover { opacity: 0.9; }
+        .btn-phase2:disabled { background: #333; cursor: not-allowed; opacity: 0.6; }
+        .btn-batch {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            background: transparent;
+            border: 1px dashed #445;
+            border-radius: 6px;
+            color: #99a;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .btn-batch:hover { border-color: #66a; color: #ccd; background: #1a1a22; }
+
+        .completed-targets {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #888;
+        }
+        .completed-targets .target-item {
+            padding: 4px 0;
+            border-bottom: 1px solid #222;
+            color: #4dff4d;
+        }
+
+        .slot-log {
+            background: #000;
+            border: 1px solid #222;
+            border-radius: 6px;
+            padding: 10px;
+            font-family: "SF Mono", Monaco, monospace;
+            font-size: 0.78rem;
+            height: 160px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            color: #0f0;
+            margin-top: 10px;
+        }
+        .slot-log .error { color: #ff4444; }
+        .slot-log .warn { color: #ffaa00; }
+        .slot-log .success { color: #00ff88; }
+        .slot-log .info { color: #66ccff; }
+
+        .slot-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #666;
+            text-align: right;
+        }
+
+        .section-label {
+            font-size: 0.85rem;
+            color: #666;
+            font-weight: 600;
+            margin-bottom: 8px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid #333;
+        }
+
+        .connection-status {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            z-index: 1000;
+        }
+        .conn-connected { background: #1a4d2e; color: #00ff88; }
+        .conn-disconnected { background: #333; color: #888; }
+        .conn-connecting { background: #4d4d1a; color: #ffaa00; }
+
+        .master-log {
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 15px;
+            font-family: "SF Mono", Monaco, monospace;
+            font-size: 0.85rem;
+            height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            color: #0f0;
+        }
+        .master-log .error { color: #ff4444; }
+        .master-log .warn { color: #ffaa00; }
+        .master-log .success { color: #00ff88; }
+        .master-log .info { color: #66ccff; }
+
+        .downloads-area {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .downloads-area a {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #222;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            border: 1px solid #444;
+        }
+        .downloads-area a:hover { background: #333; border-color: #ff6b6b; }
+
+        .resume-panel {
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .resume-panel.active { display: block; }
+        .resume-panel h3 {
+            font-size: 0.95rem;
+            color: #ffaa00;
+            margin-bottom: 12px;
+        }
+        .resume-task {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: #0f0f0f;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        .resume-task-info { font-size: 0.85rem; color: #aaa; }
+        .resume-task-actions { display: flex; gap: 8px; }
+        .btn-small {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            color: #fff;
+        }
+        .btn-resume { background: #ff6b6b; }
+        .btn-resume:hover { opacity: 0.9; }
+        .btn-check { background: #4488ff; }
+        .btn-check:hover { opacity: 0.9; }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .modal-overlay.active { display: flex; }
+        /* Dynamically created dialogs (no-seal confirm / batch): shown on creation */
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 22px;
+            width: 92%;
+            max-height: 82vh;
+            overflow-y: auto;
+            color: #ddd;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+        }
+        .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #fff;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        .btn-cancel, .btn-confirm {
+            padding: 9px 18px;
+            border-radius: 6px;
+            border: 1px solid #444;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .btn-cancel { background: #2a2a2a; color: #ccc; }
+        .btn-cancel:hover { background: #333; }
+        .btn-confirm {
+            background: linear-gradient(135deg, #4488ff, #3366dd);
+            border-color: transparent;
+            color: #fff;
+            font-weight: 600;
+        }
+        .btn-confirm:disabled {
+            background: #333; color: #777; cursor: not-allowed;
+        }
+        .unsealed-block {
+            background: #111;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .unsealed-label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        .unsealed-path {
+            font-family: ui-monospace, Menlo, monospace;
+            font-size: 12px;
+            color: #66ccff;
+            word-break: break-all;
+        }
+        .unsealed-meta {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 6px;
+        }
+        .batch-list {
+            max-height: 46vh;
+            overflow-y: auto;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        .batch-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-bottom: 1px solid #222;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .batch-row:last-child { border-bottom: none; }
+        .batch-row:hover { background: #202020; }
+        .batch-name { flex: 0 0 auto; font-weight: 600; color: #eee; }
+        .batch-meta { flex: 1; color: #999; font-size: 12px; }
+        .batch-tag {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+        .tag-sealed { background: #10361f; color: #4ade80; }
+        .tag-unsealed { background: #3a2e10; color: #fbbf24; }
+        .tag-exists { background: #2a2a33; color: #9aa; }
+        .batch-summary {
+            font-size: 12px;
+            color: #aaa;
+            min-height: 18px;
+        }
+        /* Batch no-seal dialog: the list scrolls internally */
+        .batch-confirm-list {
+            max-height: 40vh;
+            overflow-y: auto;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        .batch-confirm-list .batch-row { cursor: default; }
+        .batch-confirm-list .batch-row:hover { background: transparent; }
+        .batch-confirm-foot {
+            background: #111;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+        .modal {
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 480px;
+            width: 90%;
+        }
+        .modal h3 {
+            color: #ffaa00;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+        /* ------------------------------------------------------------------
+           Built-in directory browser (Finder style)
+           ------------------------------------------------------------------ */
+        #browseModal .finder {
+            display: flex;
+            width: min(880px, 92vw);
+            height: min(560px, 82vh);
+            background: #1e1e1e;
+            border: 1px solid #3a3a3a;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Sidebar */
+        .finder-sidebar {
+            width: 172px;
+            flex-shrink: 0;
+            background: #262626;
+            border-right: 1px solid #333;
+            padding: 12px 8px;
+            overflow-y: auto;
+        }
+        .finder-sidebar-title {
+            margin-top: 10px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #7a7a7a;
+            padding: 0 10px 8px;
+        }
+        .finder-side-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.83rem;
+            color: #d6d6d6;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .finder-side-body {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            line-height: 1.25;
+        }
+        .finder-side-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .finder-side-cap {
+            font-size: 0.68rem;
+            color: #7d7d7d;
+            white-space: nowrap;
+        }
+        .finder-side-item.active .finder-side-cap {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        /* De-emphasize the system volume so it is not confused with a card */
+        .finder-side-item.is-system {
+            opacity: 0.62;
+        }
+        .finder-side-item:hover {
+            background: #333;
+        }
+        .finder-side-item.active,
+        .finder-side-item.active .finder-side-icon,
+        .finder-side-item.active span {
+            background: #0a5bd3;
+            color: #fff;
+        }
+        .finder-side-icon {
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        /* Main area */
+        .finder-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background: #1a1a1a;
+        }
+
+        .finder-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 12px;
+            border-bottom: 1px solid #2e2e2e;
+            flex-shrink: 0;
+        }
+        .finder-nav {
+            width: 26px;
+            height: 24px;
+            background: #2e2e2e;
+            border: 1px solid #3d3d3d;
+            border-radius: 5px;
+            color: #ccc;
+            font-size: 0.85rem;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .finder-nav:hover:not(:disabled) {
+            background: #3a3a3a;
+        }
+        .finder-nav:disabled {
+            opacity: 0.35;
+            cursor: default;
+        }
+        .finder-path {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.78rem;
+            color: #9a9a9a;
+            font-family: -apple-system, "SF Pro Text", Helvetica, sans-serif;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-left: 6px;
+        }
+        .finder-path::before {
+            content: "";
+        }
+
+        .finder-head {
+            display: flex;
+            padding: 5px 14px;
+            font-size: 0.72rem;
+            color: #6e6e6e;
+            border-bottom: 1px solid #2a2a2a;
+            background: #202020;
+            flex-shrink: 0;
+        }
+        .finder-head .col-name { flex: 1; }
+        .finder-head .col-kind { width: 88px; text-align: right; }
+
+        .finder-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 4px 0;
+        }
+        .finder-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            color: #dcdcdc;
+            cursor: default;
+            user-select: none;
+        }
+        .finder-row:nth-child(even) {
+            background: rgba(255, 255, 255, 0.018);
+        }
+        .finder-row:hover {
+            background: #2b2b2b;
+        }
+        .finder-row.selected {
+            background: #0a5bd3;
+            color: #fff;
+        }
+        .finder-check {
+            flex: 0 0 18px;
+            font-size: 15px;
+            line-height: 1;
+            color: #9ab;
+        }
+        .finder-row.selected .finder-check { color: #fff; }
+        /* Phase 2 golden-copy multi-select: dropdown anchored under the input */
+        .combo {
+            position: relative;
+            flex: 1;
+            display: flex;
+            min-width: 0;
+        }
+        .combo input { width: 100%; }
+        .combo input.multi {
+            cursor: pointer;
+            color: #9fd0ff;
+            padding-right: 26px;
+        }
+        .combo.has-multi::after {
+            content: '▾';
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f95b0;
+            font-size: 12px;
+            pointer-events: none;
+        }
+        .source-chips {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            z-index: 80;
+            background: #14181f;
+            border: 1px solid #2a3340;
+            border-radius: 8px;
+            padding: 8px;
+            max-height: 260px;
+            overflow-y: auto;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+        }
+        .source-chips.open { display: block; }
+        .combo-head {
+            font-size: 11px;
+            color: #889;
+            padding: 2px 4px 6px;
+        }
+        .src-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #11151c;
+            border: 1px solid #232c38;
+            border-radius: 5px;
+            padding: 6px 8px;
+            margin-bottom: 5px;
+        }
+        .src-chip-path {
+            flex: 1;
+            font-family: ui-monospace, Menlo, monospace;
+            font-size: 11.5px;
+            color: #9fd0ff;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .src-chip-del {
+            flex: 0 0 auto;
+            background: transparent;
+            border: none;
+            color: #889;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+            padding: 0 2px;
+        }
+        .src-chip-del:hover { color: #ff6666; }
+        .src-chip-hint {
+            font-size: 11px;
+            color: #778;
+            padding: 3px 2px 0;
+        }
+        .finder-row.selected .finder-kind {
+            color: rgba(255, 255, 255, 0.75);
+        }
+        .finder-icon {
+            font-size: 1.05rem;
+            flex-shrink: 0;
+            width: 20px;
+            text-align: center;
+        }
+        .finder-name {
+            flex: 1;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .finder-kind {
+            width: 88px;
+            text-align: right;
+            font-size: 0.75rem;
+            color: #777;
+            flex-shrink: 0;
+        }
+        .finder-empty {
+            padding: 40px 20px;
+            text-align: center;
+            color: #5f5f5f;
+            font-size: 0.83rem;
+        }
+
+        .finder-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            border-top: 1px solid #2e2e2e;
+            background: #202020;
+            flex-shrink: 0;
+        }
+        .finder-status {
+            font-size: 0.76rem;
+            color: #7d7d7d;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .finder-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .finder-btn {
+            padding: 6px 18px;
+            border-radius: 6px;
+            border: 1px solid #3d3d3d;
+            background: #2e2e2e;
+            color: #ddd;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+        .finder-btn:hover {
+            background: #3a3a3a;
+        }
+        .finder-btn-primary {
+            background: #0a5bd3;
+            border-color: #0a5bd3;
+            color: #fff;
+            font-weight: 500;
+        }
+        .finder-btn-primary:hover {
+            background: #0d6ae8;
+        }
+        .finder-btn-primary:disabled {
+            background: #333;
+            border-color: #333;
+            color: #666;
+            cursor: default;
+        }
+
+        .modal p {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            color: #fff;
+        }
+        .btn-modal-primary { background: #ff6b6b; }
+        .btn-modal-secondary { background: #333; }
+        .btn-modal-danger { background: #444; color: #aaa; }
+
+        .panel-title {
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        .progress-bar {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            height: 22px;
+            margin-top: 8px;
+            position: relative;
+            overflow: hidden;
+            display: none;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #ff6b6b, #ee5a5a);
+            height: 100%;
+            transition: width 0.3s ease;
+            border-radius: 3px;
+        }
+        .progress-text {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: #fff;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+    <div id="connectionStatus" class="connection-status conn-disconnected">● Waiting</div>
+
+    <div class="container">
+        <header>
+            <h1 id="pageTitle">🎬 PRO DIT TWO-PHASE CLONE</h1>
+            <p id="pageSubtitle">Two-phase safe cloning — independent slots / volume preflight</p>
+        </header>
+
+        <div class="sysinfo-bar" id="sysinfoBar">
+            <span>v<span id="sysVersion">--</span></span>
+            <span>Engine <span id="sysRsync">--</span> <span id="sysProtect"></span></span>
+            <span title="System directories filtered automatically">🛡️ <span id="sysPrune" style="cursor:help">--</span></span>
+        </div>
+
+        <div class="global-bar">
+            <div class="global-status">
+                <span style="color:#aaa; font-size:0.9rem;">Global status</span>
+                <span class="status-badge badge-waiting" id="globalBadge">Waiting for configuration</span>
+            </div>
+            <div style="color:#666; font-size:0.85rem;" id="globalMessage">Slots operate independently</div>
+        </div>
+
+        <div class="resume-panel" id="resumePanel">
+            <h3>⏸️ Unfinished jobs</h3>
+            <div id="resumeList"></div>
+        </div>
+
+        <div class="modal-overlay" id="resumeModal">
+            <div class="modal">
+                <h3 id="resumeModalTitle">Unfinished job found</h3>
+                <p id="resumeModalBody"></p>
+                <div class="modal-actions">
+                    <button class="btn-modal-primary" id="resumeModalPrimary" onclick="confirmResume()">Resume</button>
+                    <button class="btn-modal-secondary" id="resumeModalSecondary" onclick="newTaskFromModal()">New job</button>
+                    <button class="btn-modal-danger" onclick="closeResumeModal()">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="browseModal">
+            <div class="finder">
+                <!-- Sidebar -->
+                <aside class="finder-sidebar">
+                    <div id="finderSidebar"></div>
+                </aside>
+
+                <!-- Main area -->
+                <section class="finder-main">
+                    <!-- Toolbar: navigation + path -->
+                    <div class="finder-toolbar">
+                        <button class="finder-nav" id="finderBackBtn" title="Back" onclick="browseBack()">‹</button>
+                        <button class="finder-nav" id="finderUpBtn" title="Parent folder" onclick="browseGoUp()">↑</button>
+                        <div class="finder-path" id="browsePath">—</div>
+                    </div>
+
+                    <!-- Column headers -->
+                    <div class="finder-head">
+                        <span class="col-name">Name</span>
+                        <span class="col-kind">Kind</span>
+                    </div>
+
+                    <!-- Directory list -->
+                    <div class="finder-list" id="browseList"></div>
+
+                    <!-- Status bar + actions -->
+                    <div class="finder-footer">
+                        <span class="finder-status" id="finderStatus">—</span>
+                        <div class="finder-actions">
+                            <button class="finder-btn" onclick="browseCancel()">Cancel</button>
+                            <button class="finder-btn finder-btn-primary" id="browseSelectBtn" onclick="browseConfirm()">Select</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div class="slots-grid" id="slotsGrid">
+            <!-- Slot 1 -->
+            <div class="slot-card" id="slotCard1">
+                <div class="slot-header">
+                    <span class="slot-title">🎴 Slot 1</span>
+                    <span class="slot-head-right">
+                        <span class="slot-indicator ind-waiting" id="ind1"></span>
+                        <button class="btn-stop" id="btnStop1" onclick="stopSlot(1)" style="display:none;">⏹ Stop</button>
+                    </span>
+                </div>
+
+                <div class="section-label">Phase 1: safe clone</div>
+                <div class="form-group">
+                    <label>Source path (card)</label>
+                    <div class="input-row">
+                        <input type="text" id="src1" placeholder="/Volumes/CARD1">
+                        <button class="btn-browse" id="btnSrc1" onclick="browseFolder('src1', 'Select source card 1', 'btnSrc1')">Browse…</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>First target parent</label>
+                    <div class="input-row">
+                        <input type="text" id="dest1" placeholder="/Volumes/RAID/">
+                        <button class="btn-browse" id="btnDest1" onclick="browseFolder('dest1', 'Select first target parent 1', 'btnDest1')">Browse…</button>
+                    </div>
+                    <div style="font-size:0.75rem; color:#555; margin-top:3px;">Creates [job name]/ under the parent</div>
+                </div>
+                <div class="form-group">
+                    <label>Job name</label>
+                    <input type="text" id="name1" placeholder="DAY01_A_CAM_A003">
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="filterJunk1" checked>
+                    <label for="filterJunk1">Filter system junk files</label>
+                </div>
+                <button class="btn-phase1" id="btnPhase1_1" onclick="startPhase1(1)">🚀 Start slot 1 Phase 1</button>
+                <button class="btn-resume-action" id="btnResume1" onclick="resumeCurrentPhase1(1)">🔄 Resume slot 1 Phase 1</button>
+
+                <div class="phase2-section" id="phase2Section1">
+                    <div class="section-label">Phase 2: redundant distribution</div>
+                    <div class="phase2-content">
+                        <div class="form-group">
+                            <label>Golden copy (first target)</label>
+                            <div class="input-row">
+                                <div class="combo" id="comboWrap1">
+                                    <input type="text" id="firstTarget1" placeholder="Auto-filled or select (multi-select)" onclick="toggleCombo(1)">
+                                    <div class="source-chips" id="srcChips1"></div>
+                                </div>
+                                <button class="btn-browse" id="btnFirstTarget1" onclick="browseFolder('firstTarget1', 'Select golden copy directory 1', 'btnFirstTarget1', true)">Browse… (multi-select)</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Backup target directory</label>
+                            <div class="input-row">
+                                <input type="text" id="backupDest1" placeholder="/Volumes/BACKUP/">
+                                <button class="btn-browse" id="btnBackup1" onclick="browseFolder('backupDest1', 'Select backup target directory 1', 'btnBackup1')">Browse…</button>
+                            </div>
+                        </div>
+                        <button class="btn-phase2" id="btnPhase2_1" onclick="startPhase2(1)">📤 Distribute to backup target</button>
+                        <div class="completed-targets" id="completedTargets1"></div>
+                    </div>
+                </div>
+
+                <div class="progress-bar" id="progress1" style="display:none;">
+                    <div class="progress-fill" id="progressFill1" style="width:0%"></div>
+                    <div class="progress-text" id="progressText1">0%</div>
+                </div>
+                <div class="slot-log" id="log1">Waiting to start...</div>
+                <div class="slot-footer" id="footer1">Not configured</div>
+            </div>
+
+            <!-- Slot 2 -->
+            <div class="slot-card" id="slotCard2">
+                <div class="slot-header">
+                    <span class="slot-title">🎴 Slot 2</span>
+                    <span class="slot-head-right">
+                        <span class="slot-indicator ind-waiting" id="ind2"></span>
+                        <button class="btn-stop" id="btnStop2" onclick="stopSlot(2)" style="display:none;">⏹ Stop</button>
+                    </span>
+                </div>
+                <div class="section-label">Phase 1: safe clone</div>
+                <div class="form-group">
+                    <label>Source path</label>
+                    <div class="input-row">
+                        <input type="text" id="src2" placeholder="/Volumes/CARD2">
+                        <button class="btn-browse" id="btnSrc2" onclick="browseFolder('src2', 'Select source card 2', 'btnSrc2')">Browse…</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>First target parent</label>
+                    <div class="input-row">
+                        <input type="text" id="dest2" placeholder="/Volumes/RAID/">
+                        <button class="btn-browse" id="btnDest2" onclick="browseFolder('dest2', 'Select first target parent 2', 'btnDest2')">Browse…</button>
+                    </div>
+                    <div style="font-size:0.75rem; color:#555; margin-top:3px;">Creates [job name]/ under the parent</div>
+                </div>
+                <div class="form-group">
+                    <label>Job name</label>
+                    <input type="text" id="name2" placeholder="DAY01_B_CAM_B003">
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="filterJunk2" checked>
+                    <label for="filterJunk2">Filter system junk files</label>
+                </div>
+                <button class="btn-phase1" id="btnPhase1_2" onclick="startPhase1(2)">🚀 Start slot 2 Phase 1</button>
+                <button class="btn-resume-action" id="btnResume2" onclick="resumeCurrentPhase1(2)">🔄 Resume slot 2 Phase 1</button>
+
+                <div class="phase2-section" id="phase2Section2">
+                    <div class="section-label">Phase 2: redundant distribution</div>
+                    <div class="phase2-content">
+                        <div class="form-group">
+                            <label>Golden copy (first target)</label>
+                            <div class="input-row">
+                                <div class="combo" id="comboWrap2">
+                                    <input type="text" id="firstTarget2" placeholder="Auto-filled or select (multi-select)" onclick="toggleCombo(2)">
+                                    <div class="source-chips" id="srcChips2"></div>
+                                </div>
+                                <button class="btn-browse" id="btnFirstTarget2" onclick="browseFolder('firstTarget2', 'Select golden copy directory 2', 'btnFirstTarget2', true)">Browse… (multi-select)</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Backup target directory</label>
+                            <div class="input-row">
+                                <input type="text" id="backupDest2" placeholder="/Volumes/BACKUP/">
+                                <button class="btn-browse" id="btnBackup2" onclick="browseFolder('backupDest2', 'Select backup target directory 2', 'btnBackup2')">Browse…</button>
+                            </div>
+                        </div>
+                        <button class="btn-phase2" id="btnPhase2_2" onclick="startPhase2(2)">📤 Distribute to backup target</button>
+                        <div class="completed-targets" id="completedTargets2"></div>
+                    </div>
+                </div>
+
+                <div class="progress-bar" id="progress2" style="display:none;">
+                    <div class="progress-fill" id="progressFill2" style="width:0%"></div>
+                    <div class="progress-text" id="progressText2">0%</div>
+                </div>
+                <div class="slot-log" id="log2">Waiting to start...</div>
+                <div class="slot-footer" id="footer2">Not configured</div>
+            </div>
+
+            <!-- Slot 3 -->
+            <div class="slot-card" id="slotCard3">
+                <div class="slot-header">
+                    <span class="slot-title">🎴 Slot 3</span>
+                    <span class="slot-head-right">
+                        <span class="slot-indicator ind-waiting" id="ind3"></span>
+                        <button class="btn-stop" id="btnStop3" onclick="stopSlot(3)" style="display:none;">⏹ Stop</button>
+                    </span>
+                </div>
+                <div class="section-label">Phase 1: safe clone</div>
+                <div class="form-group">
+                    <label>Source path</label>
+                    <div class="input-row">
+                        <input type="text" id="src3" placeholder="/Volumes/CARD3">
+                        <button class="btn-browse" id="btnSrc3" onclick="browseFolder('src3', 'Select source card 3', 'btnSrc3')">Browse…</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>First target parent</label>
+                    <div class="input-row">
+                        <input type="text" id="dest3" placeholder="/Volumes/RAID/">
+                        <button class="btn-browse" id="btnDest3" onclick="browseFolder('dest3', 'Select first target parent 3', 'btnDest3')">Browse…</button>
+                    </div>
+                    <div style="font-size:0.75rem; color:#555; margin-top:3px;">Creates [job name]/ under the parent</div>
+                </div>
+                <div class="form-group">
+                    <label>Job name</label>
+                    <input type="text" id="name3" placeholder="DAY01_C_CAM_C003">
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="filterJunk3" checked>
+                    <label for="filterJunk3">Filter system junk files</label>
+                </div>
+                <button class="btn-phase1" id="btnPhase1_3" onclick="startPhase1(3)">🚀 Start slot 3 Phase 1</button>
+                <button class="btn-resume-action" id="btnResume3" onclick="resumeCurrentPhase1(3)">🔄 Resume slot 3 Phase 1</button>
+
+                <div class="phase2-section" id="phase2Section3">
+                    <div class="section-label">Phase 2: redundant distribution</div>
+                    <div class="phase2-content">
+                        <div class="form-group">
+                            <label>Golden copy (first target)</label>
+                            <div class="input-row">
+                                <div class="combo" id="comboWrap3">
+                                    <input type="text" id="firstTarget3" placeholder="Auto-filled or select (multi-select)" onclick="toggleCombo(3)">
+                                    <div class="source-chips" id="srcChips3"></div>
+                                </div>
+                                <button class="btn-browse" id="btnFirstTarget3" onclick="browseFolder('firstTarget3', 'Select golden copy directory 3', 'btnFirstTarget3', true)">Browse… (multi-select)</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Backup target directory</label>
+                            <div class="input-row">
+                                <input type="text" id="backupDest3" placeholder="/Volumes/BACKUP/">
+                                <button class="btn-browse" id="btnBackup3" onclick="browseFolder('backupDest3', 'Select backup target directory 3', 'btnBackup3')">Browse…</button>
+                            </div>
+                        </div>
+                        <button class="btn-phase2" id="btnPhase2_3" onclick="startPhase2(3)">📤 Distribute to backup target</button>
+                        <div class="completed-targets" id="completedTargets3"></div>
+                    </div>
+                </div>
+
+                <div class="progress-bar" id="progress3" style="display:none;">
+                    <div class="progress-fill" id="progressFill3" style="width:0%"></div>
+                    <div class="progress-text" id="progressText3">0%</div>
+                </div>
+                <div class="slot-log" id="log3">Waiting to start...</div>
+                <div class="slot-footer" id="footer3">Not configured</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">📊 Global log console</div>
+            <div class="master-log" id="masterLog">Waiting for a job...</div>
+            <div class="downloads-area" id="downloads"></div>
+        </div>
+    </div>
+
+    <script>
+        // Per-slot SSE connection and job_id
+        let slotConnections = {}; // { slot: { eventSource, jobId } }
+        // Multi-select sources for Phase 2 (one list per slot). Selection is limited
+        // to one level; changing directories clears it, so no duplicates or nesting.
+        let slotSourceDirs = { 1: [], 2: [], 3: [] };
+        // Batch position { slot: {index, total} }. Large directories make the
+        // "Batch 2/5" line scroll out of the log, so cache it when seen.
+        let slotBatchPos = {};
+        // Batch plan (order + bytes per directory) for overall percent and ETA.
+        // Comes from the confirm response; falls back to per-directory ETA if lost.
+        let slotBatchPlan = {};
+        // Latest task snapshot; the stop dialog uses it to show progress
+        let slotLatest = {};
+        let resumeTasks = [];
+        let pendingResume = null; // { slot, src, dest, name, first_target, phase }
+
+        // ------------------------------------------------------------------
+        // Built-in directory browser (Finder style, no macOS automation permission)
+        // ------------------------------------------------------------------
+        let browserTarget = null;   // { inputId, path, parent, selected }
+        let browserHistory = [];    // back stack
+
+        // Sidebar icon map
+        const SPOT_ICONS = {
+            'All Volumes': '💾',
+            'Home': '🏠',
+            'Desktop': '🖥️',
+            'Documents': '📄',
+            'Downloads': '⬇️',
+            'Movies': '🎬',
+            'Pictures': '🖼️',
+            '/tmp': '🧪',
+        };
+
+        function spotIcon(label) {
+            return SPOT_ICONS[label] || '📁';
+        }
+
+        // Pick a sensible start directory: prefer non-system external volumes (cards/drives),
+        // then any external volume, and only then the first entry. The system volume is
+        // useless here and would list system directories such as bin/ and dev/.
+        function pickStartupSpot(spots) {
+            if (!spots || !spots.length) return null;
+            const devices = spots.filter(sp => sp.group === 'devices');
+            const external = devices.filter(sp => !sp.system);
+            if (external.length) return external[0];
+            if (devices.length) return devices[0];
+            return spots[0];
+        }
+
+        async function openBrowser(inputId, startPath, multi) {
+            // Multi-select is only used for the Phase 2 golden copy: within one directory,
+            // and navigating elsewhere clears the selection (avoids duplicates and nesting).
+            const slot = slotOfInput(inputId);
+            const preset = slot ? (slotSourceDirs[slot] || []).slice() : [];
+            browserTarget = {
+                inputId, path: '', parent: null, selected: null, loaded: false,
+                multi: !!multi, picked: new Set(preset), slot,
+            };
+            browserHistory = [];
+            const input = document.getElementById(inputId);
+            const current = input ? (input.value || '').trim() : '';
+            document.getElementById('browseModal').classList.add('active');
+
+            // Enter a valid directory immediately: prefer the current input value, then the
+            // parent of the selected directory (so the selection stays visible), then startPath,
+            // and finally the first start point (usually "All Volumes").
+            const presetParent = preset.length ? parentPath(preset[0]) : '';
+            // The multi-select summary ("N directories selected") is not a path; do not navigate to it
+            const target = (preset.length ? presetParent : current)
+                || startPath || '';
+            if (target) {
+                await loadDir(target, false);
+                if (browserTarget && browserTarget.loaded) return;
+            }
+            await loadDir('', false);
+            const spots = (browserTarget && browserTarget.spots) || [];
+            const fallback = pickStartupSpot(spots);
+            if (fallback) await loadDir(fallback.path, false);
+        }
+
+        function slotOfInput(inputId) {
+            const m = /^firstTarget([123])$/.exec(inputId || '');
+            return m ? Number(m[1]) : null;
+        }
+
+        function parentPath(p) {
+            const parts = String(p || '').replace(/\/+$/, '').split('/');
+            parts.pop();
+            return parts.join('/') || '/';
+        }
+
+        function browseCancel() {
+            closeBrowser();
+        }
+
+        function closeBrowser() {
+            document.getElementById('browseModal').classList.remove('active');
+            browserTarget = null;
+            browserHistory = [];
+        }
+
+        function renderSidebar(spots, currentPath) {
+            const el = document.getElementById('finderSidebar');
+            if (!el || !spots) return;
+
+            const devices = spots.filter(sp => sp.group === 'devices');
+            const places = spots.filter(sp => sp.group === 'places');
+
+            const itemHtml = (sp) => {
+                const active = currentPath && (currentPath === sp.path);
+                const icon = sp.group === 'devices'
+                    ? (sp.system ? '💻' : '💾')
+                    : spotIcon(sp.label);
+                const sub = sp.group === 'devices' && sp.free
+                    ? `<span class="finder-side-cap">${escapeHtml(sp.free)} free</span>`
+                    : '';
+                const cls = 'finder-side-item'
+                    + (active ? ' active' : '')
+                    + (sp.system ? ' is-system' : '');
+                return `<div class="${cls}" data-path="${escapeHtml(sp.path)}">`
+                     + `<span class="finder-side-icon">${icon}</span>`
+                     + `<span class="finder-side-body"><span class="finder-side-name">`
+                     + `${escapeHtml(sp.label)}</span>${sub}</span></div>`;
+            };
+
+            let html = '';
+            if (devices.length) {
+                html += '<div class="finder-sidebar-title">Devices</div>'
+                      + devices.map(itemHtml).join('');
+            }
+            if (places.length) {
+                html += '<div class="finder-sidebar-title">Places</div>'
+                      + places.map(itemHtml).join('');
+            }
+            el.innerHTML = html;
+
+            el.querySelectorAll('.finder-side-item').forEach(item => {
+                item.onclick = () => loadDir(item.getAttribute('data-path'), true);
+            });
+        }
+
+        function updateNavButtons() {
+            const back = document.getElementById('finderBackBtn');
+            const up = document.getElementById('finderUpBtn');
+            if (back) back.disabled = browserHistory.length === 0;
+            if (up) up.disabled = !(browserTarget && browserTarget.parent);
+        }
+
+        async function loadDir(path, recordHistory) {
+            const listEl = document.getElementById('browseList');
+            const pathEl = document.getElementById('browsePath');
+            const statusEl = document.getElementById('finderStatus');
+            const selectBtn = document.getElementById('browseSelectBtn');
+
+            listEl.innerHTML = '<div class="finder-empty">Loading…</div>';
+            selectBtn.disabled = true;
+
+            try {
+                const url = '/api/list_dir' + (path ? '?path=' + encodeURIComponent(path) : '');
+                const resp = await fetch(url);
+                const data = await resp.json();
+
+                if (data.spots) {
+                    renderSidebar(data.spots, data.path || path);
+                    if (browserTarget) browserTarget.spots = data.spots;
+                }
+
+                if (!data.ok) {
+                    // The initial path does not exist (e.g., a card already ejected):
+                    // fall back to a valid start point instead of showing an empty list
+                    const spots = data.spots || [];
+                    const fallback = pickStartupSpot(spots);
+                    const isFirstLoad = !browserTarget || !browserTarget.loaded;
+                    if (fallback && isFirstLoad) {
+                        console.info('Invalid initial path, falling back to', fallback.path, data.error);
+                        return loadDir(fallback.path, false);
+                    }
+                    pathEl.textContent = data.path || path || '';
+                    pathEl.title = data.path || path || '';
+                    listEl.innerHTML = `<div class="finder-empty">${escapeHtml(data.error || 'Read failed')}</div>`;
+                    statusEl.textContent = data.error || 'Read failed';
+                    if (browserTarget) {
+                        browserTarget.path = data.path || '';
+                        browserTarget.parent = data.parent || null;
+                    }
+                    updateNavButtons();
+                    return;
+                }
+
+                // Record the back stack (only for explicit list/sidebar navigation)
+                if (recordHistory && browserTarget && browserTarget.path) {
+                    browserHistory.push(browserTarget.path);
+                }
+
+                if (browserTarget) {
+                    // Same-level multi-select: entering another directory clears previous checks.
+                    const moved = browserTarget.loaded
+                        && browserTarget.path
+                        && data.path
+                        && browserTarget.path !== data.path;
+                    if (moved && browserTarget.multi) {
+                        browserTarget.picked = new Set();
+                    }
+                    browserTarget.path = data.path || '';
+                    browserTarget.parent = data.parent || null;
+                    browserTarget.selected = null;
+                    browserTarget.loaded = true;
+                }
+                pathEl.textContent = data.path || 'Select a place';
+                pathEl.title = data.path || '';
+
+                const entries = data.entries || [];
+                const multi = !!(browserTarget && browserTarget.multi);
+                if (entries.length === 0) {
+                    listEl.innerHTML = '<div class="finder-empty">(no subfolders)</div>';
+                } else {
+                    listEl.innerHTML = entries.map(e => {
+                        const picked = multi
+                            && browserTarget.picked.has(e.path);
+                        return `
+                        <div class="finder-row${picked ? ' selected' : ''}"
+                             data-path="${escapeHtml(e.path)}" data-name="${escapeHtml(e.name)}">
+                            ${multi ? `<span class="finder-check">${picked ? '☑' : '☐'}</span>` : ''}
+                            <span class="finder-icon">${escapeHtml(e.icon || '📁')}</span>
+                            <span class="finder-name">${escapeHtml(e.name)}</span>
+                            <span class="finder-kind">Folder</span>
+                        </div>`;
+                    }).join('');
+
+                    listEl.querySelectorAll('.finder-row').forEach(row => {
+                        const rowPath = row.getAttribute('data-path');
+                        row.onclick = () => {
+                            if (multi) {
+                                // Multi-select: a click toggles the check without clearing others
+                                const picked = browserTarget.picked;
+                                if (picked.has(rowPath)) picked.delete(rowPath);
+                                else picked.add(rowPath);
+                                const on = picked.has(rowPath);
+                                row.classList.toggle('selected', on);
+                                const check = row.querySelector('.finder-check');
+                                if (check) check.textContent = on ? '☑' : '☐';
+                                refreshBrowseFooter(entries);
+                                return;
+                            }
+                            listEl.querySelectorAll('.finder-row').forEach(r => r.classList.remove('selected'));
+                            row.classList.add('selected');
+                            if (browserTarget) {
+                                browserTarget.selected = rowPath;
+                            }
+                            statusEl.textContent = 'Selected: ' + row.getAttribute('data-name');
+                        };
+                        row.ondblclick = () => loadDir(rowPath, true);
+                    });
+                }
+
+                refreshBrowseFooter(entries);
+                updateNavButtons();
+            } catch (e) {
+                console.error('Failed to list directory:', e);
+                listEl.innerHTML = '<div class="finder-empty">Read failed: ' + escapeHtml(e.message) + '</div>';
+                statusEl.textContent = 'Read failed';
+            }
+        }
+
+        function browseBack() {
+            if (browserHistory.length === 0) return;
+            const prev = browserHistory.pop();
+            loadDir(prev, false);
+        }
+
+        function browseGoUp() {
+            if (browserTarget && browserTarget.parent) {
+                loadDir(browserTarget.parent, true);
+            }
+        }
+
+        function refreshBrowseFooter(entries) {
+            const statusEl = document.getElementById('finderStatus');
+            const selectBtn = document.getElementById('browseSelectBtn');
+            if (!browserTarget || !statusEl || !selectBtn) return;
+            const total = (entries || []).length;
+            if (browserTarget.multi) {
+                const n = browserTarget.picked.size;
+                statusEl.textContent = `${total} folders · ${n} selected`
+                    + (n ? '' : ' (check subfolders, or select this directory)');
+                selectBtn.textContent = n ? `Select ${n}` : 'Select this folder';
+            } else {
+                statusEl.textContent = `${total} folders`;
+                selectBtn.textContent = 'Select';
+            }
+            selectBtn.disabled = !browserTarget.path;
+        }
+
+        function browseConfirm() {
+            if (!browserTarget) { closeBrowser(); return; }
+            const bt = browserTarget;
+            let paths;
+            if (bt.multi) {
+                paths = [...bt.picked];
+                if (paths.length === 0) {
+                    // Nothing checked: use the current directory as the selection
+                    if (!bt.path) {
+                        alert('Open a folder before selecting.');
+                        return;
+                    }
+                    paths = [bt.path];
+                }
+            } else {
+                const chosen = bt.selected || bt.path;
+                if (!chosen) {
+                    alert('Open a folder before selecting.');
+                    return;
+                }
+                paths = [chosen];
+            }
+            applyBrowseResult(bt.inputId, paths, bt.multi);
+            closeBrowser();
+        }
+
+        function applyBrowseResult(inputId, paths, multi) {
+            const input = document.getElementById(inputId);
+            const slot = slotOfInput(inputId);
+            // Only real multi-select (>=2) uses the chip list; a single choice keeps the input,
+            // preserving resume and no-seal confirmation behavior.
+            if (slot !== null && multi && paths.length > 1) {
+                slotSourceDirs[slot] = paths.slice();
+                renderSourceChips(slot);
+                syncSourceInput(slot);
+                return;
+            }
+            if (input) input.value = paths[0] || '';
+            if (slot !== null) {
+                slotSourceDirs[slot] = [];
+                renderSourceChips(slot);
+                syncSourceInput(slot);
+            }
+        }
+
+        // Selected directory chips. With more than one, the button runs batch distribution.
+        function renderSourceChips(slot) {
+            const el = document.getElementById('srcChips' + slot);
+            if (!el) return;
+            const dirs = slotSourceDirs[slot] || [];
+            if (!dirs.length) {
+                el.innerHTML = '';
+                el.classList.remove('open');
+                return;
+            }
+            el.innerHTML = `
+                <div class="combo-head">${dirs.length} directories selected (distributed serially, in order)</div>
+                ${dirs.map((p, i) => `
+                    <div class="src-chip">
+                        <span class="src-chip-path" title="${escapeHtml(p)}">${escapeHtml(p)}</span>
+                        <button class="src-chip-del" data-i="${i}" title="Remove">×</button>
+                    </div>`).join('')}`;
+            el.querySelectorAll('.src-chip-del').forEach(btn => {
+                btn.onclick = (ev) => {
+                    ev.stopPropagation();
+                    slotSourceDirs[slot].splice(Number(btn.dataset.i), 1);
+                    renderSourceChips(slot);
+                    syncSourceInput(slot);
+                };
+            });
+        }
+
+        // In multi-select the input shows a read-only summary; clicking toggles the dropdown
+        function syncSourceInput(slot) {
+            const inp = document.getElementById('firstTarget' + slot);
+            const wrap = document.getElementById('comboWrap' + slot);
+            const dirs = slotSourceDirs[slot] || [];
+            if (!inp) return;
+            if (dirs.length > 1) {
+                inp.value = `${dirs.length} directories selected`;
+                inp.readOnly = true;
+                inp.classList.add('multi');
+                if (wrap) wrap.classList.add('has-multi');
+            } else {
+                inp.readOnly = false;
+                inp.classList.remove('multi');
+                if (wrap) wrap.classList.remove('has-multi');
+                if (dirs.length === 1) inp.value = dirs[0];
+                else if (/^\d+ directories selected$/.test(inp.value)) inp.value = '';
+            }
+        }
+
+        function toggleCombo(slot) {
+            if ((slotSourceDirs[slot] || []).length < 2) return;
+            const el = document.getElementById('srcChips' + slot);
+            if (!el) return;
+            el.classList.toggle('open');
+        }
+
+        // Clicking outside collapses the dropdown
+        document.addEventListener('click', (ev) => {
+            document.querySelectorAll('.source-chips.open').forEach(el => {
+                if (!el.parentElement.contains(ev.target)) el.classList.remove('open');
+            });
+        });
+
+        // Keyboard: Enter confirm, Esc cancel, Backspace go up
+        document.addEventListener('keydown', (ev) => {
+            const modal = document.getElementById('browseModal');
+            if (!modal || !modal.classList.contains('active')) return;
+            if (ev.key === 'Escape') { ev.preventDefault(); browseCancel(); }
+            else if (ev.key === 'Enter') { ev.preventDefault(); browseConfirm(); }
+            else if (ev.key === 'Backspace') { ev.preventDefault(); browseGoUp(); }
+        });
+
+        const STOPPABLE_STATES = [
+            'pending', 'phase1_checking', 'phase1_syncing', 'phase1_hashing',
+            'phase2_distributing', 'phase2_copying', 'phase2_verifying',
+            'phase2_logging', 'resuming'
+        ];
+
+        const STATUS_MAP = {
+            waiting: { cls: 'badge-waiting', text: 'Waiting' },
+            pending: { cls: 'badge-running', text: 'Waiting' },
+            phase1_checking: { cls: 'badge-running', text: 'Phase 1 preflight' },
+            phase1_syncing: { cls: 'badge-running', text: 'Phase 1 copying' },
+            phase1_hashing: { cls: 'badge-running', text: 'Phase 1 verifying' },
+            phase1_complete: { cls: 'badge-ready', text: 'Phase 1 done' },
+            phase2_distributing: { cls: 'badge-running', text: 'Phase 2 distributing' },
+        phase2_copying: { cls: 'badge-running', text: 'Phase 2 copying' },
+        phase2_verifying: { cls: 'badge-running', text: 'Phase 2 verifying' },
+        phase2_logging: { cls: 'badge-running', text: 'Phase 2 logging' },
+            success: { cls: 'badge-success', text: 'Passed' },
+            partial: { cls: 'badge-running', text: 'Partial' },
+            paused: { cls: 'badge-failed', text: 'Paused' },
+            resuming: { cls: 'badge-running', text: 'Resuming' },
+            error: { cls: 'badge-failed', text: 'Failed' },
+            skipped: { cls: 'badge-waiting', text: 'Skipped' },
+            conflict: { cls: 'badge-failed', text: 'Conflict' },
+            cancelling: { cls: 'badge-running', text: 'Stopping' },
+            cancelled: { cls: 'badge-waiting', text: 'Cancelled' }
+        };
+        const IND_MAP = {
+            waiting: 'ind-waiting', pending: 'ind-running',
+            phase1_checking: 'ind-running', phase1_syncing: 'ind-running', phase1_hashing: 'ind-running',
+            phase1_complete: 'ind-ready', phase2_distributing: 'ind-running',
+            paused: 'ind-error', resuming: 'ind-running',
+            success: 'ind-success', partial: 'ind-running', conflict: 'ind-error',
+            cancelling: 'ind-running', cancelled: 'ind-waiting',
+            error: 'ind-error', skipped: 'ind-waiting'
+        };
+
+        function escapeHtml(s) {
+            return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function colorize(text) {
+            // Escape HTML first, then wrap emoji in spans
+            var safe = escapeHtml(text);
+            return safe
+                .replace(/❌/g, '<span class="error">❌</span>')
+                .replace(/💥/g, '<span class="error">💥</span>')
+                .replace(/⚠️/g, '<span class="warn">⚠️</span>')
+                .replace(/✅/g, '<span class="success">✅</span>')
+                .replace(/🏆/g, '<span class="success">🏆</span>')
+                .replace(/⏳/g, '<span class="info">⏳</span>')
+                .replace(/⚡/g, '<span class="info">⚡</span>')
+                .replace(/🔍/g, '<span class="info">🔍</span>')
+                .replace(/🔢/g, '<span class="info">🔢</span>')
+                .replace(/📁/g, '<span class="info">📁</span>')
+                .replace(/📄/g, '<span class="info">📄</span>')
+                .replace(/🧹/g, '<span class="info">🧹</span>')
+                .replace(/⏭️/g, '<span class="info">⏭️</span>')
+                .replace(/🎴/g, '<span class="info">🎴</span>')
+                .replace(/🚀/g, '<span class="info">🚀</span>')
+                .replace(/━━━━━━━━/g, '<span class="info">━━━━━━━━</span>');
+        }
+
+        function updateConnectionStatus(status, slot) {
+            const el = document.getElementById('connectionStatus');
+            el.className = 'connection-status';
+            if (status === 'connected') {
+                el.classList.add('conn-connected');
+                el.textContent = '● Connected';
+            } else if (status === 'connecting') {
+                el.classList.add('conn-connecting');
+                el.textContent = '● Connecting...';
+            } else {
+                el.classList.add('conn-disconnected');
+                el.textContent = '● Waiting';
+            }
+        }
+
+        // Per-slot SSE connection
+        function connectSlotSSE(jobId, slot) {
+            if (slotConnections[slot]) {
+                slotConnections[slot].eventSource.close();
+            }
+            // New job: clear the previous batch position and plan cache
+            delete slotBatchPos[slot];
+            delete slotBatchPlan[slot];
+
+            updateConnectionStatus('connecting', slot);
+            // Include slot so the backend only sends this slot's data
+            const es = new EventSource(`/api/job_stream/${jobId}?slot=${encodeURIComponent(slot)}`);
+
+            es.onopen = () => {
+                updateConnectionStatus('connected', slot);
+            };
+
+            es.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.heartbeat) return;
+                // Defensive: the backend filters by slot; confirm once more
+                if (data.slot !== undefined && data.slot !== null &&
+                    String(data.slot) !== String(slot)) {
+                    return;
+                }
+                updateSlotUI(slot, data);
+            };
+
+            es.onerror = (err) => {
+                console.error(`SSE slot ${slot} connection error`, err);
+                updateConnectionStatus('disconnected', slot);
+                es.close();
+                // Retry in 3 seconds
+                setTimeout(() => {
+                    if (slotConnections[slot] && slotConnections[slot].jobId === jobId) {
+                        connectSlotSSE(jobId, slot);
+                    }
+                }, 3000);
+            };
+
+            slotConnections[slot] = { eventSource: es, jobId: jobId };
+        }
+
+        function disconnectSlotSSE(slot) {
+            if (slotConnections[slot]) {
+                slotConnections[slot].eventSource.close();
+                delete slotConnections[slot];
+            }
+            // Check whether any connection is still active
+            const hasActive = Object.keys(slotConnections).length > 0;
+            if (!hasActive) {
+                updateConnectionStatus('disconnected');
+            }
+        }
+
+        function disconnectAllSSE() {
+            for (let slot of Object.keys(slotConnections)) {
+                slotConnections[slot].eventSource.close();
+            }
+            slotConnections = {};
+            updateConnectionStatus('disconnected');
+        }
+
+        function updateMasterLog(data, slot) {
+            const master = document.getElementById('masterLog');
+            const allLogs = [];
+            for (let i = 1; i <= 3; i++) {
+                const t = data.tasks[i.toString()];
+                if (t && t.logs) {
+                    t.logs.forEach(l => allLogs.push(`[Slot ${i}] ${l}`));
+                }
+            }
+            master.innerHTML = colorize(allLogs.join('\n'));
+            master.scrollTop = master.scrollHeight;
+        }
+
+        function updateGlobalBar(data) {
+            const badge = document.getElementById('globalBadge');
+            const map = STATUS_MAP[data.overall_status] || { cls: 'badge-waiting', text: data.overall_status };
+            badge.className = 'status-badge ' + map.cls;
+            badge.textContent = map.text;
+            document.getElementById('globalMessage').textContent = data.overall_message || 'Slots operate independently';
+        }
+
+        // ---------------------------------------------------------------------------
+        // Resume
+        // ---------------------------------------------------------------------------
+        async function loadResumableTasks() {
+            try {
+                const resp = await fetch('/api/resumable_tasks');
+                if (!resp.ok) return;
+                const data = await resp.json();
+                resumeTasks = data.tasks || [];
+                renderResumeTasks();
+            } catch (e) {
+                console.error('Failed to load resumable jobs:', e);
+            }
+        }
+
+        function renderResumeTasks() {
+            const panel = document.getElementById('resumePanel');
+            const list = document.getElementById('resumeList');
+            if (!resumeTasks.length) {
+                panel.classList.remove('active');
+                return;
+            }
+            panel.classList.add('active');
+            list.innerHTML = resumeTasks.map(t => `
+                <div class="resume-task">
+                    <div class="resume-task-info">
+                        <strong>${escapeHtml(t.name)}</strong> · ${t.phase === 'phase2' ? 'Phase 2' : 'Phase 1'}<br>
+                        Progress: ${t.percent}% (${t.progress.done}/${t.progress.total}) · ${escapeHtml(t.source_name)} → ${escapeHtml(t.target_name)}<br>
+                        <span style="color:#666">${escapeHtml(t.location)}</span>
+                    </div>
+                    <div class="resume-task-actions">
+                        <button class="btn-small btn-check" onclick="reDetectTask('${t.location}', '${t.phase}')">Re-detect</button>
+                        <button class="btn-small btn-resume" onclick="resumeFromPanel('${t.location}', '${t.phase}')">Resume</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function reDetectTask(location, phase) {
+            try {
+                const resp = await fetch('/api/check_resume', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({first_target: location})
+                });
+                const data = await resp.json();
+                if (data.resumable) {
+                    alert('Device ready; you can resume the job');
+                } else {
+                    alert(data.message || 'Device not ready; check the connection');
+                }
+                // Refresh the list
+                await loadResumableTasks();
+            } catch (e) {
+                alert('Check failed: ' + e.message);
+            }
+        }
+
+        function resumeFromPanel(location, phase) {
+            // Find a free slot, or the first one
+            const slot = 1;
+            if (phase === 'phase1') {
+                openResumeModalFromPanel(location, phase);
+            } else {
+                // Phase 2: the user fills in first_target and backupDest
+                alert('For Phase 2 resume, choose a slot and set the backup target directory');
+            }
+        }
+
+        function openResumeModalFromPanel(location, phase) {
+            pendingResume = { location, phase };
+            document.getElementById('resumeModalTitle').textContent = 'Resume unfinished job';
+            document.getElementById('resumeModalBody').innerHTML = `
+                <strong>${escapeHtml(location)}</strong><br>
+                Phase: ${phase === 'phase2' ? 'Phase 2' : 'Phase 1'}<br>
+                Click Resume in a slot below.
+            `;
+            document.getElementById('resumeModalPrimary').textContent = 'Got it';
+            document.getElementById('resumeModalSecondary').style.display = 'none';
+            document.getElementById('resumeModal').classList.add('active');
+        }
+
+        function openResumeModal(data, slot) {
+            pendingResume = { slot, ...data };
+            const state = data.job_state || {};
+            document.getElementById('resumeModalTitle').textContent = 'Unfinished job found';
+            document.getElementById('resumeModalBody').innerHTML = `
+                <strong>${escapeHtml(state.name || 'Unnamed job')}</strong><br>
+                Phase: ${state.phase === 'phase2' ? 'Phase 2' : 'Phase 1'}<br>
+                Progress: ${state.percent}% (${state.progress.done}/${state.progress.total})<br>
+                Status: ${escapeHtml(data.message || '')}
+            `;
+            document.getElementById('resumeModalPrimary').textContent = 'Resume';
+            document.getElementById('resumeModalSecondary').textContent = 'New job';
+            document.getElementById('resumeModalSecondary').style.display = 'block';
+            document.getElementById('resumeModal').classList.add('active');
+        }
+
+        function closeResumeModal() {
+            document.getElementById('resumeModal').classList.remove('active');
+            pendingResume = null;
+        }
+
+        async function confirmResume() {
+            if (!pendingResume) {
+                closeResumeModal();
+                return;
+            }
+            if (pendingResume.location && !pendingResume.slot) {
+                closeResumeModal();
+                return;
+            }
+            const { slot, src, dest, name, phase } = pendingResume;
+            closeResumeModal();
+            if (phase === 'phase2') {
+                // Direct Phase 2 resume
+                await startPhase2(slot, true);
+            } else {
+                await resumePhase1BySlot(slot, src, dest, name);
+            }
+        }
+
+        async function newTaskFromModal() {
+            if (!pendingResume) return;
+            const { slot, src, dest, name, filter_junk } = pendingResume;
+            closeResumeModal();
+            // Start a new job with force_new
+            await startPhase1Core(slot, src, dest, name, filter_junk, true);
+        }
+
+        async function resumeCurrentPhase1(slot) {
+            const src = document.getElementById('src' + slot).value.trim();
+            const dest = document.getElementById('dest' + slot).value.trim();
+            const name = document.getElementById('name' + slot).value.trim();
+            await resumePhase1BySlot(slot, src, dest, name);
+        }
+
+        async function resumePhase1BySlot(slot, src, dest, name) {
+            if (!src || !dest || !name) {
+                alert('Slot ' + slot + ': fill in the source path, target directory, and job name');
+                return;
+            }
+            const btn = document.getElementById('btnResume' + slot);
+            if (btn) btn.disabled = true;
+            try {
+                const resp = await fetch('/api/resume_phase1', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        slot: slot.toString(),
+                        src: src,
+                        dest: dest,
+                        name: name
+                    })
+                });
+                const data = await resp.json();
+                if (data.error) throw new Error(data.error);
+                connectSlotSSE(data.job_id, slot);
+            } catch (e) {
+                alert('Slot ' + slot + ' resume failed: ' + e.message);
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function startPhase1(slot) {
+            const src = document.getElementById('src' + slot).value.trim();
+            const dest = document.getElementById('dest' + slot).value.trim();
+            const name = document.getElementById('name' + slot).value.trim();
+            const filterJunk = document.getElementById('filterJunk' + slot).checked;
+            await startPhase1Core(slot, src, dest, name, filterJunk, false);
+        }
+
+        async function startPhase1Core(slot, src, dest, name, filterJunk, forceNew) {
+            if (!src || !dest || !name) {
+                alert('Slot ' + slot + ': fill in the source path, target directory, and job name');
+                return;
+            }
+
+            const btn = document.getElementById('btnPhase1_' + slot);
+            btn.disabled = true;
+            document.getElementById('src' + slot).disabled = true;
+            document.getElementById('dest' + slot).disabled = true;
+            document.getElementById('name' + slot).disabled = true;
+            document.getElementById('log' + slot).innerHTML = 'Initializing job...';
+            document.getElementById('footer' + slot).textContent = 'Waiting to start...';
+            document.getElementById('ind' + slot).className = 'slot-indicator ind-waiting';
+
+            try {
+                const resp = await fetch('/api/start_phase1', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        slot: slot.toString(),
+                        src: src,
+                        dest: dest,
+                        name: name,
+                        filter_junk: filterJunk,
+                        force_new: forceNew
+                    })
+                });
+                const data = await resp.json();
+                if (data.error) throw new Error(data.error);
+                if (data.resume) {
+                    // Show the resume prompt
+                    openResumeModal({
+                        slot, src, dest, name, filterJunk,
+                        job_state: data.job_state,
+                        device_status: data.device_status,
+                        message: data.message,
+                        phase: data.phase
+                    }, slot);
+                    // Restore button state
+                    btn.disabled = false;
+                    document.getElementById('src' + slot).disabled = false;
+                    document.getElementById('dest' + slot).disabled = false;
+                    document.getElementById('name' + slot).disabled = false;
+                    return;
+                }
+                connectSlotSSE(data.job_id, slot);
+            } catch (e) {
+                alert('Slot ' + slot + ' failed to start: ' + e.message);
+                btn.disabled = false;
+                document.getElementById('src' + slot).disabled = false;
+                document.getElementById('dest' + slot).disabled = false;
+                document.getElementById('name' + slot).disabled = false;
+                disconnectSlotSSE(slot);
+            }
+        }
+
+        async function startPhase2(slot, isResume, allowUnsealed) {
+            const backupDest = document.getElementById('backupDest' + slot).value.trim();
+            let firstTarget = document.getElementById('firstTarget' + slot).value.trim();
+            const dirs = (slotSourceDirs[slot] || []).slice();
+
+            if (!backupDest) {
+                alert('Set the backup target directory');
+                return;
+            }
+
+            // Multiple directories selected: use serial batch distribution
+            if (dirs.length >= 2) {
+                return startBatchForSlot(slot, backupDest, dirs);
+            }
+            // Only one selected: use normal single-directory distribution
+            if (dirs.length === 1 && !firstTarget) {
+                firstTarget = dirs[0];
+            }
+
+            const conn = slotConnections[slot];
+            let body = {
+                slot: slot.toString(),
+                backup_dest: backupDest
+            };
+            // The user already confirmed the no-seal dialog: it must be sent with the request,
+            // or the backend returns need_confirm again and the dialog loops.
+            if (allowUnsealed) body.allow_unsealed = true;
+            if (conn && conn.jobId && !firstTarget) {
+                body.job_id = conn.jobId;
+            } else if (firstTarget) {
+                body.first_target = firstTarget;
+            } else {
+                alert('Slot ' + slot + ': no golden copy available; set the first target directory or finish Phase 1');
+                return;
+            }
+
+            const btn = document.getElementById('btnPhase2_' + slot);
+            btn.disabled = true;
+            document.getElementById('firstTarget' + slot).disabled = true;
+            document.getElementById('backupDest' + slot).disabled = true;
+            document.getElementById('log' + slot).innerHTML = 'Initializing Phase 2...';
+            document.getElementById('footer' + slot).textContent = 'Waiting to start...';
+
+            try {
+                const endpoint = isResume ? '/api/resume_phase2' : '/api/start_phase2';
+                const resp = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(body)
+                });
+                const data = await resp.json();
+                if (data.error) throw new Error(data.error);
+
+                // No seal: show the confirm dialog, then retry with allow_unsealed
+                if (data.need_confirm) {
+                    // Already confirmed but asked again: report an error instead of
+                    // retrying recursively (avoids a dialog loop).
+                    if (allowUnsealed) {
+                        throw new Error('Distribution already confirmed, but the server asks again; refresh and retry');
+                    }
+                    const pv = data.preview || {};
+                    const ok = await showUnsealedConfirm(pv, slot);
+                    if (ok) {
+                        return startPhase2(slot, isResume, true);
+                    }
+                    btn.disabled = false;
+                    document.getElementById('firstTarget' + slot).disabled = false;
+                    document.getElementById('backupDest' + slot).disabled = false;
+                    document.getElementById('log' + slot).innerHTML = 'Cancelled (no-seal distribution not confirmed)';
+                    return;
+                }
+
+                if (data.resume) {
+                    openResumeModal({
+                        slot, backupDest, firstTarget, name: data.backup_name,
+                        job_state: {name: data.backup_name, phase: 'phase2', percent: 0, progress: {done:0,total:0}},
+                        message: data.message,
+                        phase: 'phase2'
+                    }, slot);
+                    // Restore the button and wait for confirmation
+                    btn.disabled = false;
+                    document.getElementById('firstTarget' + slot).disabled = false;
+                    document.getElementById('backupDest' + slot).disabled = false;
+                    return;
+                }
+                // Open or refresh the SSE connection
+                connectSlotSSE(data.job_id, slot);
+                document.getElementById('backupDest' + slot).value = '';
+                btn.disabled = false;
+                document.getElementById('firstTarget' + slot).disabled = false;
+                document.getElementById('backupDest' + slot).disabled = false;
+            } catch (e) {
+                alert('Slot ' + slot + ' Phase 2 failed to start: ' + e.message);
+                btn.disabled = false;
+                document.getElementById('firstTarget' + slot).disabled = false;
+                document.getElementById('backupDest' + slot).disabled = false;
+            }
+        }
+
+        // ---- No-seal confirmation dialog ----
+        // Show the source summary (name/count/size), the full target path, and free space,
+        // so the user knows there is no hash to check against.
+        function showUnsealedConfirm(pv, slot) {
+            return new Promise((resolve) => {
+                // Defensive: remove a leftover dialog from an error path to avoid stacking
+                document.querySelectorAll('.unsealed-confirm-overlay')
+                    .forEach(el => el.remove());
+                const src = pv.source || {};
+                const tgt = pv.target || {};
+                const enough = tgt.enough !== false;
+
+                const overlay = document.createElement('div');
+                overlay.className = 'modal-overlay show unsealed-confirm-overlay';
+                overlay.innerHTML = `
+                  <div class="modal-box" style="max-width:560px;">
+                    <div class="modal-title">⚠️ This directory has no first-round seal</div>
+                    <div style="color:#ffaa00;margin-bottom:14px;font-size:13px;">
+                      Only a quick verify (file count + size) will run. <b>No MD5 will be computed.</b>
+                    </div>
+                    <div class="unsealed-block">
+                      <div class="unsealed-label">Source directory</div>
+                      <div class="unsealed-path">${escapeHtml(src.path || '')}</div>
+                      <div class="unsealed-meta">
+                        ${escapeHtml(src.label || '')} ·
+                        ${src.file_count || 0} files ·
+                        ${escapeHtml(src.total_human || '0 B')}
+                        ${src.skipped_system ? ` · skipped ${src.skipped_system} system files` : ''}
+                      </div>
+                    </div>
+                    <div class="unsealed-block">
+                      <div class="unsealed-label">Target directory</div>
+                      <div class="unsealed-path">${escapeHtml(tgt.path || '')}</div>
+                      <div class="unsealed-meta">
+                        Free space ${escapeHtml(tgt.free_human || 'unknown')}
+                        ${enough
+                          ? '<span style="color:#00ff88;">· enough space</span>'
+                          : '<span style="color:#ff4444;">· not enough space</span>'}
+                        ${tgt.exists
+                          ? '<br><span style="color:#ffaa00;">⚠️ The target already exists and is not empty; distribution will be skipped (no overwrite)</span>'
+                          : ''}
+                      </div>
+                    </div>
+                    <div class="modal-actions">
+                      <button class="btn-cancel" id="unsealedCancel">Cancel</button>
+                      <button class="btn-confirm" id="unsealedOk"
+                              ${enough ? '' : 'disabled'}>Continue</button>
+                    </div>
+                  </div>`;
+                document.body.appendChild(overlay);
+                const close = (v) => { overlay.remove(); resolve(v); };
+                overlay.querySelector('#unsealedCancel').onclick = () => close(false);
+                const okBtn = overlay.querySelector('#unsealedOk');
+                if (enough) okBtn.onclick = () => close(true);
+            });
+        }
+
+        // ---- Batch confirmation dialog (replaces native confirm) ----
+        // Native confirm cannot be styled, pins to the top, and overflows on long lists;
+        // use the same centered dark dialog, with an internal scroll and disabled confirm when space is short.
+        // Batch dialog: always shown, listing the plan for review.
+        // No-seal is only one of the notes, no longer the trigger.
+        function showBatchPlanConfirm(plan) {
+            return new Promise((resolve) => {
+                document.querySelectorAll('.batch-confirm-overlay')
+                    .forEach(el => el.remove());
+                const dirs = plan.dirs || [];
+                const tgt = plan.target || {};
+                const enough = tgt.enough !== false;
+                const unsealed = plan.unsealed_count || 0;
+                const totalBytes = plan.total_bytes || 0;
+
+                const rows = dirs.map(d => `
+                    <div class="batch-row">
+                        <span class="batch-name">${escapeHtml(d.name)}</span>
+                        <span class="batch-meta">${d.files} files · ${escapeHtml(humanBytes(d.bytes || 0))}</span>
+                        <span class="batch-tag ${d.sealed ? 'tag-sealed' : 'tag-unsealed'}">
+                            ${d.sealed ? '✅ Sealed' : '⚠️ No seal'}
+                        </span>
+                        ${d.target_exists
+                          ? '<span class="batch-tag tag-exists">Target exists · will skip</span>'
+                          : ''}
+                        ${d.error
+                          ? '<span class="batch-tag tag-exists">Scan failed</span>'
+                          : ''}
+                    </div>`).join('');
+
+                const warning = unsealed
+                    ? `<div style="color:#ffaa00;margin-bottom:12px;font-size:13px;">
+                         ${unsealed} directories have no first-round seal; only a quick verify
+                         (count + size) will run. <b>No MD5 will be computed.</b>
+                       </div>`
+                    : '';
+
+                const overlay = document.createElement('div');
+                overlay.className = 'modal-overlay show batch-confirm-overlay';
+                overlay.innerHTML = `
+                  <div class="modal-box" style="max-width:640px;">
+                    <div class="modal-title">📤 Distribute ${dirs.length} directories</div>
+                    ${warning}
+                    <div class="batch-confirm-list">${rows}</div>
+                    <div class="batch-confirm-foot">
+                      <div class="unsealed-path">${escapeHtml(tgt.dest || '')}</div>
+                      <div class="unsealed-meta">
+                        Total ${dirs.length} directories · ${plan.total_files || 0} files ·
+                        ${escapeHtml(humanBytes(totalBytes))}
+                        · free ${escapeHtml(tgt.free_human || 'unknown')}
+                        ${enough
+                          ? '<span style="color:#00ff88;">· enough space</span>'
+                          : '<span style="color:#ff4444;">· not enough space</span>'}
+                      </div>
+                    </div>
+                    <div class="modal-actions">
+                      <button class="btn-cancel" id="batchConfirmCancel">Cancel</button>
+                      <button class="btn-confirm" id="batchConfirmOk"
+                              ${enough ? '' : 'disabled'}>Start</button>
+                    </div>
+                  </div>`;
+                document.body.appendChild(overlay);
+
+                const onKey = (ev) => {
+                    if (ev.key === 'Escape') { ev.preventDefault(); close(false); }
+                };
+                const close = (v) => {
+                    document.removeEventListener('keydown', onKey);
+                    overlay.remove();
+                    resolve(v);
+                };
+                document.addEventListener('keydown', onKey);
+                overlay.querySelector('#batchConfirmCancel').onclick = () => close(false);
+                const okBtn = overlay.querySelector('#batchConfirmOk');
+                if (enough) okBtn.onclick = () => close(true);
+            });
+        }
+
+        // ---- Batch distribution (sources from multi-select) ----
+        async function startBatchForSlot(slot, backupDest, dirs) {
+            const btn = document.getElementById('btnPhase2_' + slot);
+            const inp = document.getElementById('firstTarget' + slot);
+            const dst = document.getElementById('backupDest' + slot);
+            btn.disabled = true;
+            if (inp) inp.disabled = true;
+            if (dst) dst.disabled = true;
+            document.getElementById('log' + slot).innerHTML =
+                `Scanning ${dirs.length} directories...`;
+            document.getElementById('footer' + slot).textContent = 'Scanning...';
+            try {
+                let plan = null;
+                let data = null;
+                // At most two rounds: fetch the plan, then start with the confirmed plan;
+                // if the plan no longer matches dirs, the server returns a new one to confirm again.
+                for (let attempt = 0; attempt < 2; attempt++) {
+                    data = await postBatch(slot, backupDest, dirs, plan);
+                    if (data.error) throw new Error(data.error);
+                    if (!data.need_confirm) break;
+                    if (attempt === 1) {
+                        throw new Error('Plan validation failed; refresh and retry');
+                    }
+                    plan = data.plan;
+                    const ok = await showBatchPlanConfirm(plan);
+                    if (!ok) {
+                        document.getElementById('log' + slot).innerHTML =
+                            'Cancelled (distribution plan not confirmed)';
+                        return;
+                    }
+                }
+                if (!data || data.need_confirm) {
+                    throw new Error('Could not obtain a distribution plan');
+                }
+                // Keep the plan for overall ETA
+                slotBatchPlan[slot] = plan;
+                connectSlotSSE(data.job_id, slot);
+                // Already running; clear the selection to prevent double clicks
+                slotSourceDirs[slot] = [];
+                renderSourceChips(slot);
+                syncSourceInput(slot);
+            } catch (e) {
+                alert('Slot ' + slot + ' batch distribution failed to start: ' + e.message);
+            } finally {
+                btn.disabled = false;
+                if (inp) inp.disabled = false;
+                if (dst) dst.disabled = false;
+            }
+        }
+
+        async function postBatch(slot, backupDest, dirs, plan) {
+            const body = {slot: String(slot), backup_dest: backupDest, dirs: dirs};
+            if (plan) body.plan = plan;
+            const r = await fetch('/api/start_phase2_batch', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(body)
+            });
+            return r.json();
+        }
+
+        // Latest progress (done, total, pct) from the log; null if absent.
+        function lastProgressDetail(logs, progress) {
+            if (progress && progress.total > 0) {
+                return {
+                    done: progress.done,
+                    total: progress.total,
+                    pct: progress.bytes_total > 0
+                        ? progress.bytes_done / progress.bytes_total * 100
+                        : 0,
+                };
+            }
+            if (!logs) return null;
+            for (let i = logs.length - 1; i >= 0; i--) {
+                const m = String(logs[i]).match(
+                    /\[P[12]\]\s+(\d+)\/(\d+)\s+([\d.]+)%/
+                );
+                if (m) {
+                    return {
+                        done: parseInt(m[1], 10),
+                        total: parseInt(m[2], 10),
+                        pct: parseFloat(m[3]),
+                    };
+                }
+            }
+            return null;
+        }
+
+        // ---- Stop task (safe option is the default) ----
+        function stopSlot(slot) {
+            const task = slotLatest[slot];
+            const conn = slotConnections[slot];
+            if (!conn || !conn.jobId) {
+                alert('Slot ' + slot + ' has no running job');
+                return;
+            }
+            const detail = lastProgressDetail(task && task.logs,
+                                             task && task.progress);
+            const progressLine = detail
+                ? `${detail.done} / ${detail.total} files done (${detail.pct.toFixed(1)}%)`
+                : 'Current progress unknown';
+
+            const overlay = document.createElement('div');
+            overlay.className = 'modal-overlay show stop-confirm-overlay';
+            overlay.innerHTML = `
+              <div class="modal-box" style="max-width:520px;">
+                <div class="modal-title">Stop the current job in slot ${slot}?</div>
+                <div style="font-size:13px;color:#ccc;margin-bottom:6px;">
+                  ${escapeHtml(progressLine)}
+                </div>
+                <div style="font-size:13px;color:#8a919c;line-height:1.7;">
+                  Files already copied are kept and can be resumed later.<br>
+                  The file being written now is aborted and its partial copy is deleted.
+                </div>
+                <div class="modal-actions">
+                  <button class="btn-confirm" id="stopConfirmKeep">Keep running</button>
+                  <button class="btn-stop-danger" id="stopConfirmStop">Stop job</button>
+                </div>
+              </div>`;
+            document.body.appendChild(overlay);
+
+            const close = () => {
+                document.removeEventListener('keydown', onKey);
+                overlay.remove();
+            };
+            const onKey = (ev) => {
+                if (ev.key === 'Escape') { ev.preventDefault(); close(); }
+            };
+            document.addEventListener('keydown', onKey);
+
+            const keep = overlay.querySelector('#stopConfirmKeep');
+            const stop = overlay.querySelector('#stopConfirmStop');
+            keep.onclick = () => close();
+            stop.onclick = async () => {
+                close();
+                await requestCancel(slot, conn.jobId);
+            };
+            // Focus the safe option by default
+            keep.focus();
+        }
+
+        async function requestCancel(slot, jobId) {
+            const btn = document.getElementById('btnStop' + slot);
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Stopping…';
+            }
+            try {
+                const r = await fetch('/api/cancel', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({job_id: jobId, slot: String(slot)})
+                });
+                const data = await r.json();
+                if (!r.ok) throw new Error(data.error || 'Cancel failed');
+            } catch (e) {
+                alert('Slot ' + slot + ' cancel failed: ' + e.message);
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = '⏹ Stop';
+                }
+            }
+        }
+
+        // Latest progress percentage and speed (MB/s); null if absent.
+        function lastCopyProgress(logs) {
+            if (!logs) return null;
+            for (let i = logs.length - 1; i >= 0; i--) {
+                const m = String(logs[i]).match(
+                    /\[P[12]\]\s+\d+\/\d+\s+([\d.]+)%\s*\|\s*([\d.]+)MB\/s/
+                );
+                if (m) {
+                    return { pct: parseFloat(m[1]), speed: parseFloat(m[2]) };
+                }
+            }
+            return null;
+        }
+
+        // Overall progress: completed directory bytes + current bytes x current percent.
+        // Depends on the confirmed plan; null when absent (caller falls back to per-directory ETA).
+        function batchOverall(slot, logs, currentPct, currentSpeed) {
+            const plan = slotBatchPlan[slot];
+            const pos = slotBatchPos[slot];
+            if (!plan || !pos || !plan.dirs || !plan.dirs.length
+                    || !plan.total_bytes) {
+                return null;
+            }
+            const i = pos.index;
+            if (i < 1 || i > plan.dirs.length) return null;
+            let before = 0;
+            for (let k = 0; k < i - 1; k++) {
+                before += (plan.dirs[k].bytes || 0);
+            }
+            const currentBytes = plan.dirs[i - 1].bytes || 0;
+            const logProg = lastCopyProgress(logs) || { pct: 0, speed: 0 };
+            const curPct = (currentPct !== null && currentPct !== undefined)
+                ? currentPct : logProg.pct;
+            const curSpeed = (currentSpeed !== null && currentSpeed !== undefined
+                              && currentSpeed > 0)
+                ? currentSpeed : logProg.speed;
+            const done = before + currentBytes * (curPct / 100);
+            const total = plan.total_bytes;
+            const pct = Math.min(100, Math.max(0, (done / total) * 100));
+            const eta = curSpeed > 0.1
+                ? Math.max(0, (total - done) / (curSpeed * 1024 * 1024))
+                : null;
+            return { pct: pct, eta: eta, index: i, total: pos.total };
+        }
+
+        // ETA (seconds) from the latest [P1]/[P2] progress line; null if absent.
+        // Line format: 📄 [P2] 12/100 45.0% | 82.3MB/s | ETA 750s | clip.mxf
+        function lastEtaSeconds(logs) {
+            if (!logs) return null;
+            for (let i = logs.length - 1; i >= 0; i--) {
+                const m = String(logs[i]).match(
+                    /\[P[12]\]\s+\d+\/\d+\s+[\d.]+%\s*\|\s*[\d.]+MB\/s\s*\|\s*ETA\s+(\d+)s/
+                );
+                if (m) return parseInt(m[1], 10);
+            }
+            return null;
+        }
+
+        // Latest "Batch i/n: name" position; null for non-batch jobs.
+        function lastBatchPosition(logs) {
+            if (!logs) return null;
+            for (let i = logs.length - 1; i >= 0; i--) {
+                const m = String(logs[i]).match(/Batch\s+(\d+)\/(\d+):/);
+                if (m) {
+                    return { index: parseInt(m[1], 10), total: parseInt(m[2], 10) };
+                }
+            }
+            return null;
+        }
+
+        // Human-readable bytes (base 1000, matching the backend _human_size).
+        // The plan dialog uses it for per-directory and total sizes.
+        function humanBytes(bytes) {
+            const n = Number(bytes) || 0;
+            if (n <= 0) return '0 B';
+            const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+            let i = 0;
+            let v = n;
+            while (v >= 1000 && i < units.length - 1) {
+                v /= 1000;
+                i++;
+            }
+            return (i === 0 ? v.toFixed(0) : v.toFixed(1)) + ' ' + units[i];
+        }
+
+        function formatEta(seconds) {
+            if (!Number.isFinite(seconds) || seconds <= 0) {
+                // Not enough samples in the first 2 seconds; the backend returns 0
+                return 'Calculating remaining time…';
+            }
+            if (seconds < 60) return `about ${seconds}s left`;
+            if (seconds < 3600) {
+                const m = Math.floor(seconds / 60);
+                const s = seconds % 60;
+                return s ? `about ${m}m ${s}s left` : `about ${m}m left`;
+            }
+            const h = Math.floor(seconds / 3600);
+            const m = Math.round((seconds % 3600) / 60);
+            return m ? `about ${h}h ${m}m left` : `about ${h}h left`;
+        }
+
+        function updateSlotUI(slot, data) {
+            const task = data.tasks ? data.tasks[slot.toString()] : null;
+            if (!task) return;
+
+            slotLatest[slot] = task;
+
+            const isCopying = task.status === 'phase1_syncing'
+                || task.status === 'phase2_copying';
+            const prog = task.progress;
+            const hasProgress = isCopying && prog && prog.bytes_total > 0;
+            const currentPct = hasProgress
+                ? Math.min(100, Math.max(0,
+                    (prog.bytes_done / prog.bytes_total) * 100))
+                : null;
+
+            const logEl = document.getElementById('log' + slot);
+            const footEl = document.getElementById('footer' + slot);
+            const indEl = document.getElementById('ind' + slot);
+            const cardEl = document.getElementById('slotCard' + slot);
+            const resumeBtn = document.getElementById('btnResume' + slot);
+
+            if (logEl && task.logs) {
+                logEl.innerHTML = colorize(task.logs.slice(-40).join('\n'));
+                logEl.scrollTop = logEl.scrollHeight;
+            }
+            let batchOverallPct = null;
+            if (footEl) {
+                let footerText = task.message || task.status;
+                // Batch position only appears during batch runs; cache it so log rolling does not drop it
+                const pos = lastBatchPosition(task.logs);
+                if (pos) slotBatchPos[slot] = pos;
+                // Append progress while copying. Prefer task.progress (includes in-flight bytes),
+                // falling back to [P1]/[P2] log parsing for older jobs.
+                if (isCopying) {
+                    const curSpeed = hasProgress ? prog.speed : null;
+                    const overall = batchOverall(slot, task.logs,
+                                                 currentPct, curSpeed);
+                    if (overall) {
+                        batchOverallPct = overall.pct;
+                        footerText += ` · directory ${overall.index}/${overall.total}`;
+                        if (overall.eta !== null) {
+                            footerText += ' · ' + formatEta(Math.round(overall.eta));
+                        }
+                    } else {
+                        // No plan: fall back to per-directory ETA
+                        const p = slotBatchPos[slot];
+                        if (p && p.total > 1) {
+                            footerText += ` · directory ${p.index}/${p.total}`;
+                        }
+                        const eta = hasProgress && prog.eta > 0
+                            ? prog.eta : lastEtaSeconds(task.logs);
+                        if (eta !== null) footerText += ' · ' + formatEta(eta);
+                    }
+                }
+                footEl.textContent = footerText;
+            }
+            if (indEl) indEl.className = 'slot-indicator ' + (IND_MAP[task.status] || 'ind-waiting');
+
+            // Stop button: visible only while running; disabled while stopping
+            const stopBtn = document.getElementById('btnStop' + slot);
+            if (stopBtn) {
+                if (task.status === 'cancelling') {
+                    stopBtn.style.display = 'inline-block';
+                    stopBtn.disabled = true;
+                    stopBtn.textContent = 'Stopping…';
+                } else if (STOPPABLE_STATES.includes(task.status)) {
+                    stopBtn.style.display = 'inline-block';
+                    stopBtn.disabled = false;
+                    stopBtn.textContent = '⏹ Stop';
+                } else {
+                    stopBtn.style.display = 'none';
+                }
+            }
+
+            if (cardEl) {
+                if (task.status === 'phase1_syncing') cardEl.style.borderColor = '#ff6b6b';
+                else if (task.status === 'phase1_hashing') cardEl.style.borderColor = '#ffaa00';
+                else if (task.status === 'phase1_complete') cardEl.style.borderColor = '#66ccff';
+                else if (task.status === 'success') cardEl.style.borderColor = '#00ff88';
+                else if (task.status === 'error') cardEl.style.borderColor = '#ff4444';
+                else cardEl.style.borderColor = '#2a2a2a';
+            }
+
+            // Auto-fill the golden copy
+            if (task.phase1 && task.phase1.first_target
+                    && !(slotSourceDirs[slot] || []).length) {
+                document.getElementById('firstTarget' + slot).value = task.phase1.first_target;
+            }
+
+            // Show/hide the resume button
+            if (resumeBtn) {
+                if (task.status === 'error' || task.status === 'paused') {
+                    resumeBtn.style.display = 'block';
+                    resumeBtn.disabled = false;
+                } else {
+                    resumeBtn.style.display = 'none';
+                }
+            }
+
+            // Progress bar: prefer task.progress (in-flight bytes), log parsing as fallback
+            const progressBar = document.getElementById('progress' + slot);
+            const progressFill = document.getElementById('progressFill' + slot);
+            const progressText = document.getElementById('progressText' + slot);
+            if (progressBar) {
+                let pct = hasProgress ? currentPct : null;
+                if (pct === null && task.logs) {
+                    for (let j = task.logs.length - 1; j >= 0; j--) {
+                        const logLine = task.logs[j];
+                        const matchP2 = logLine.match(/\[P2\]\s+(\d+)\/(\d+)\s+([\d.]+)%\s*\|/);
+                        const matchP1 = logLine.match(/\[P1\]\s+(\d+)\/(\d+)\s+([\d.]+)%\s*\|/);
+                        if (matchP2 || matchP1) {
+                            const match = matchP2 || matchP1;
+                            pct = parseFloat(match[3]);
+                            break;
+                        }
+                    }
+                }
+                // During batch runs the bar shows the whole batch, matching the footer text
+                if (batchOverallPct !== null) pct = batchOverallPct;
+                if (pct !== null) {
+                    progressBar.style.display = 'block';
+                    progressFill.style.width = pct + '%';
+                    progressText.textContent = pct.toFixed(1) + '%';
+                }
+                // Current-file detail goes in a tooltip instead of a second progress bar
+                if (hasProgress && prog.current) {
+                    progressBar.title = `Current: ${prog.current}\n`
+                        + `${humanBytes(prog.current_done)} of `
+                        + `${humanBytes(prog.current_total)} (`
+                        + `${currentPct.toFixed(0)}%)`;
+                } else {
+                    progressBar.title = '';
+                }
+            }
+
+            // After the job ends (success/failure/skip), unlock inputs and buttons
+            const isFinal = ['phase1_complete', 'error', 'skipped', 'paused', 'success',
+                             'partial', 'conflict', 'cancelled'].includes(task.status);
+            if (isFinal) {
+                delete slotBatchPos[slot];
+                delete slotBatchPlan[slot];
+                document.getElementById('src' + slot).disabled = false;
+                document.getElementById('dest' + slot).disabled = false;
+                document.getElementById('name' + slot).disabled = false;
+                document.getElementById('btnPhase1_' + slot).disabled = false;
+                document.getElementById('firstTarget' + slot).disabled = false;
+                document.getElementById('backupDest' + slot).disabled = false;
+                document.getElementById('btnPhase2_' + slot).disabled = false;
+            }
+
+            // Show completed Phase 2 targets
+            if (task.phase2_targets) {
+                const targetsDiv = document.getElementById('completedTargets' + slot);
+                if (targetsDiv) {
+                    targetsDiv.innerHTML = task.phase2_targets.map(t =>
+                        `<div class="target-item">✓ ${t.name} → ${t.dest}</div>`
+                    ).join('');
+                }
+            }
+
+            updateMasterLog(data, slot);
+            updateGlobalBar(data);
+        }
+        async function browseFolder(inputId, prompt, btnId, multi) {
+            // Always use the built-in directory browser.
+            // Do not use the native macOS Finder picker: it needs Automation permission and
+            // has been observed returning -10004 / -1708, failing once before falling back,
+            // which is slow and looks like an error.
+            const input = document.getElementById(inputId);
+            if (!input) {
+                console.error('Input not found:', inputId);
+                alert('UI error; please refresh the page');
+                return;
+            }
+            await openBrowser(inputId, undefined, !!multi);
+        }
+
+        // Start Phase 1 per slot
+
+
+        // Reset state on page load
+        window.addEventListener('load', async () => {
+            disconnectAllSSE();
+            updateGlobalBar({ overall_status: 'waiting', overall_message: 'Slots operate independently' });
+            try {
+                const resp = await fetch('/api/sysinfo');
+                if (resp.ok) {
+                    const info = await resp.json();
+                    // Note: since v5.0 this project no longer uses rsync; it uses native Python multiprocessing
+                    document.getElementById('sysVersion').textContent = info.version || '--';
+                    document.getElementById('sysRsync').textContent =
+                        info.copy_engine === 'multiprocessing' ? 'multiprocessing' : (info.copy_engine || '--');
+                    const protectEl = document.getElementById('sysProtect');
+                    if (protectEl) {
+                        protectEl.textContent = info.apfs_clone ? '✅ APFS clone' : '⚠️ No APFS clone';
+                        protectEl.title = info.apfs_clone
+                            ? 'APFS copy-on-write clone is used for same-volume copies'
+                            : 'APFS clone disabled; copies read and write chunk by chunk';
+                    }
+                    const pruneEl = document.getElementById('sysPrune');
+                    if (pruneEl) {
+                        const dirs = Array.isArray(info.prune_dirs) ? info.prune_dirs : [];
+                        pruneEl.textContent = dirs.length + ' system directories filtered';
+                        pruneEl.title = dirs.length ? dirs.join('\n') : 'No filter directories configured';
+                    }
+                    document.title = '🎬 DIT — Two-Phase Safe Card Cloning v' + info.version;
+                    document.getElementById('pageSubtitle').textContent =
+                        'Two-phase safe cloning v' + info.version + ' — independent slots';
+                }
+            } catch (e) {
+                console.error('Failed to load system info:', e);
+            }
+            // Load resumable jobs regardless of earlier errors
+            try {
+                await loadResumableTasks();
+            } catch (e) {
+                console.error('Failed to load resumable jobs:', e);
+            }
+        });
+
+        // Close all connections on page unload
+        window.addEventListener('beforeunload', () => {
+            disconnectAllSSE();
+        });
+    </script>
+</body>
+</html>

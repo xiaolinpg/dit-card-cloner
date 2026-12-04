@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+
+# Virtual environments
+venv/
+dit/.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+logs/*.log
+logs/*.log.*
+
+# Large test media
+tests/videoclips/*.MXF
+tests/videoclips/*.MP4
+tests/videoclips/*.mp4
+tests/videoclips/*.mov
+tests/videoclips/*.MOV
+
+# Temp
+*.tmp
+*.swp
